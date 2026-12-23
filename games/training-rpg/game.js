@@ -25,7 +25,7 @@
   const REALM_CASTLE_COUNT = 5;
   const FINAL_CASTLE_INDEX = MAIN_CASTLE_COUNT + REALM_CASTLE_COUNT;
   const BOSS_REALM = { width: 2600, height: 1800, gate: { x: 180, y: 1550 }, town: { x: 400, y: 1450 } };
-  const DUNGEON = { width: 900, height: 600, roomNames: ["仕掛けの間", "石の回廊", "守護者の回廊", "ボスの間"] };
+  const DUNGEON = { width: 900, height: 600, roomNames: ["仕掛けの間", "ボスの間"] };
   const CASTLES = [
     { id: "green", name: "みどりの古城", x: 3570, y: 2630, mechanic: "runes", hint: "紋章を左・右・中央の順に調べよう", ability: { id: "forest-heal", name: "森のいやし", emoji: "🍃", description: "こうげきのたびにHPを4回復する。" }, boss: { name: "グランガード", emoji: "🦁", type: "草", level: 12, hp: 190, attack: 18, xp: 190, gold: 180 } },
     { id: "tide", name: "みなもの水城", x: 2320, y: 680, mechanic: "boulder", hint: "大岩を押して床のスイッチに乗せよう", ability: { id: "tide-guard", name: "潮の結界", emoji: "🌊", description: "受けるダメージを3減らす。" }, boss: { name: "アクアドラ", emoji: "🐉", type: "水", level: 16, hp: 250, attack: 22, xp: 260, gold: 240 } },
@@ -255,7 +255,7 @@
           ...(saved.castle && typeof saved.castle === "object" ? saved.castle : {}),
           active: saved.castle?.active === true,
           castleId: Number.isInteger(saved.castle?.castleId) ? Math.max(0, Math.min(CASTLES.length - 1, saved.castle.castleId)) : 0,
-          room: resetFinalCastle ? 0 : Number.isInteger(saved.castle?.room) ? Math.max(0, Math.min(3, saved.castle.room)) : 0,
+          room: resetFinalCastle ? 0 : Number.isInteger(saved.castle?.room) ? saved.castle.room === 0 ? 0 : 1 : 0,
           playerX: resetFinalCastle ? 105 : Number.isFinite(saved.castle?.playerX) ? Math.max(60, Math.min(840, saved.castle.playerX)) : defaultCastle.playerX,
           playerY: resetFinalCastle ? 300 : Number.isFinite(saved.castle?.playerY) ? Math.max(100, Math.min(500, saved.castle.playerY)) : defaultCastle.playerY
         },
@@ -1190,7 +1190,7 @@
       return;
     }
     if (playerX > 800 && Math.abs(playerY - 300) < 105) {
-      if (room < 3) {
+      if (room < 1) {
         if (room === 0 && !progress.solved) { showToast("この城の仕掛けを先に解こう。"); return; }
         moveCastleRoom(room + 1, 100);
       } else {
@@ -1251,12 +1251,12 @@
       }
       return;
     }
-    if (room === 3 && !progress.bossDefeatedThisVisit && Math.hypot(playerX - 700, playerY - 300) < 160) {
+    if (room === 1 && !progress.bossDefeatedThisVisit && Math.hypot(playerX - 700, playerY - 300) < 160) {
       startBattle({ ...castle.boss });
       save();
       return;
     }
-    if (room === 3 && progress.bossDefeatedThisVisit) showToast("この城のボスはもういないよ。");
+    if (room === 1 && progress.bossDefeatedThisVisit) showToast("この城のボスはもういないよ。");
     else showToast("近くに調べられるものがないよ。");
   }
   document.getElementById("trainButton").addEventListener("click",trainPlayer);
@@ -1810,7 +1810,7 @@
     ctx.textAlign = "center";
     ctx.font = `bold ${Math.max(11, 17 * Math.min(sx, sy))}px sans-serif`;
     ctx.fillText(state.castle.room === 0 ? "出口" : "戻る", 24 * sx, 260 * sy);
-    if (state.castle.room < 3) {
+    if (state.castle.room < 1) {
       ctx.fillStyle = state.castle.room > 0 || progress.solved ? "#74b66f" : "#b55c4d";
       ctx.fillRect(width - 50 * sx, 268 * sy, 50 * sx, 64 * sy);
       ctx.fillStyle = "#fff2c7";
@@ -1826,7 +1826,7 @@
     const firstRoomHint = castle.final
       ? progress.solved ? "10種類の仕掛けを突破した！魔王の間へ進もう" : `仕掛け ${progress.finalStep + 1} / ${FINAL_GIMMICKS.length} · ${finalGimmick.hint}`
       : castle.hint;
-    const hints = [firstRoomHint, "静かな回廊を進もう。出口は右側だよ", "守護者の回廊を進もう。出口は右側だよ", progress.bossDefeatedThisVisit ? "ボスを撃破した！左の扉から戻ろう" : `${castle.boss.name}に近づいて E で勝負`];
+    const hints = [firstRoomHint, progress.bossDefeatedThisVisit ? "ボスを撃破した！左の扉から戻ろう" : `${castle.boss.name}に近づいて E で勝負`];
     ctx.textAlign = "left";
     ctx.fillText(hints[room], 78 * sx, 71 * sy);
     if (room === 0 && sequenceMechanics.includes(mechanic)) {
@@ -1909,18 +1909,7 @@
       });
       ctx.fillStyle = "#fff3d4"; ctx.font = `${Math.max(10, 14 * Math.min(sx, sy))}px sans-serif`;
       ctx.fillText(mechanic === "constellation" ? "向き：← ・ ↑ ・ ↓" : "光の向き：↘ ・ ↙ ・ ↗", width / 2, 390 * sy);
-    } else if (room === 1 || room === 2) {
-      ctx.fillStyle = "rgba(25,27,27,.42)";
-      ctx.fillRect(100 * sx, 170 * sy, 700 * sx, 260 * sy);
-      ctx.strokeStyle = room === 1 ? "#b1a27d" : "#91a8ba";
-      ctx.lineWidth = 6 * Math.min(sx, sy);
-      [150, 750].forEach((x) => {
-        ctx.strokeRect(x * sx, 130 * sy, 28 * sx, 340 * sy);
-        ctx.beginPath(); ctx.moveTo((x - 12) * sx, 130 * sy); ctx.lineTo((x + 14) * sx, 105 * sy); ctx.lineTo((x + 42) * sx, 130 * sy); ctx.stroke();
-      });
-      ctx.fillStyle = room === 1 ? "rgba(217,197,143,.2)" : "rgba(145,186,208,.2)";
-      ctx.fillRect(190 * sx, 250 * sy, 520 * sx, 100 * sy);
-    } else if (room === 3 && !progress.bossDefeatedThisVisit) {
+    } else if (room === 1 && !progress.bossDefeatedThisVisit) {
       ctx.fillStyle = "rgba(35,30,27,.45)";
       ctx.beginPath(); ctx.ellipse(700 * sx, 313 * sy, 54 * sx, 17 * sy, 0, 0, Math.PI * 2); ctx.fill();
       ctx.font = `${Math.max(43, 74 * Math.min(sx, sy))}px sans-serif`;
@@ -1944,18 +1933,18 @@
     const puzzlePositions = [250, 450, 650];
     const nearPuzzle = room === 0 && (sequenceMechanics.includes(mechanic) || mechanic === "levers" || mechanic === "torches" || mechanic === "mirrors" || mechanic === "constellation") && puzzlePositions.some((x) => Math.hypot(state.castle.playerX - x, state.castle.playerY - 260) < 125);
     const nearBoulder = room === 0 && mechanic === "boulder" && Math.hypot(state.castle.playerX - (350 + progress.boulderSteps * 70), state.castle.playerY - 300) < 130;
-    const roomHint = room === 3 && Math.hypot(state.castle.playerX - 700, state.castle.playerY - 300) < 160 && !progress.bossDefeatedThisVisit
+    const roomHint = room === 1 && Math.hypot(state.castle.playerX - 700, state.castle.playerY - 300) < 160 && !progress.bossDefeatedThisVisit
       ? `⚔ ${castle.boss.name} · Eでバトル`
       : nearPuzzle ? mechanic === "runes" ? "✦ Eで紋章を調べる" : mechanic === "bells" ? "🔔 Eで鐘を鳴らす" : mechanic === "levers" ? "⚙ Eでレバーを切り替える" : mechanic === "torches" ? "🔥 Eでたいまつを切り替える" : mechanic === "constellation" ? "💎 Eで水晶の向きを変える" : mechanic === "mirrors" ? "🪞 Eで鏡を回す" : "✦ Eで仕掛けを調べる"
         : nearBoulder ? "🪨 Eで岩を押す"
       : state.castle.playerX < 100 && Math.abs(state.castle.playerY - 300) < 105
         ? room === 0 ? `Eで${castle.name}の外へ出る` : "Eで前の部屋へ戻る"
         : state.castle.playerX > 800 && Math.abs(state.castle.playerY - 300) < 105
-          ? room < 3 ? room > 0 || progress.solved ? "Eで次の部屋へ進む" : "仕掛けを解くと扉が開く" : ""
+          ? room < 1 ? progress.solved ? "Eでボスの間へ進む" : "仕掛けを解くと扉が開く" : ""
           : "仕掛けの近くで E を押して調べる";
     document.getElementById("nearbyHint").textContent = roomHint;
     document.getElementById("locationName").textContent = `${castle.name} · ${DUNGEON.roomNames[room]}`;
-    document.getElementById("locationHint").textContent = room === 3 && progress.bossDefeatedThisVisit ? "ボスを撃破！左の扉から戻ろう" : `部屋 ${room + 1} / 4 · Eで調べる`;
+    document.getElementById("locationHint").textContent = room === 1 && progress.bossDefeatedThisVisit ? "ボスを撃破！左の扉から戻ろう" : `部屋 ${room + 1} / 2 · Eで調べる`;
     document.querySelector(".world-label").textContent = "CASTLE DUNGEON";
     document.querySelector(".minimap-wrap > span").textContent = "CASTLE MAP";
     document.getElementById("mapPlayerLegend").textContent = "🧑 トレーナー";
