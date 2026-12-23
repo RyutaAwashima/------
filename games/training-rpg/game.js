@@ -18,6 +18,8 @@
   const START_NEW_GAME = window.TrainingRpgStartNew === true;
   const WORLD = { width: 4100, height: 3200 };
   const MAGIC_GATE = { x: WORLD.width / 2, y: WORLD.height / 2 };
+  const CHAPTER3_GATE = { x: 720, y: 300 };
+  const LIGHT_ORB_PRICE = 10000;
   const MAX_LEVEL = 100;
   const MAIN_CASTLE_COUNT = 5;
   const REALM_CASTLE_COUNT = 5;
@@ -25,17 +27,17 @@
   const BOSS_REALM = { width: 2600, height: 1800, gate: { x: 180, y: 1550 }, town: { x: 400, y: 1450 } };
   const DUNGEON = { width: 900, height: 600, roomNames: ["仕掛けの間", "石の回廊", "守護者の回廊", "ボスの間"] };
   const CASTLES = [
-    { id: "green", name: "みどりの古城", x: 3570, y: 2630, mechanic: "runes", hint: "紋章を左・右・中央の順に調べよう", ability: { id: "forest-heal", name: "森のいやし", emoji: "🍃", description: "こうげきのたびにHPを4回復する。" }, boss: { name: "グランガード", emoji: "🦁", level: 12, hp: 190, attack: 18, xp: 190, gold: 180 } },
-    { id: "tide", name: "みなもの水城", x: 2320, y: 680, mechanic: "boulder", hint: "大岩を押して床のスイッチに乗せよう", ability: { id: "tide-guard", name: "潮の結界", emoji: "🌊", description: "受けるダメージを3減らす。" }, boss: { name: "アクアドラ", emoji: "🐉", level: 16, hp: 250, attack: 22, xp: 260, gold: 240 } },
-    { id: "ember", name: "ほのおの城", x: 1980, y: 1650, mechanic: "bells", hint: "鐘を右・左・中央の順に鳴らそう", ability: { id: "flame-power", name: "炎のちから", emoji: "🔥", description: "こうげきダメージが4増える。" }, boss: { name: "フレアライオン", emoji: "🦁", level: 20, hp: 320, attack: 26, xp: 330, gold: 300 } },
-    { id: "sky", name: "かぜの天空城", x: 720, y: 1910, mechanic: "levers", hint: "3つのレバーを石碑の模様と同じにしよう", ability: { id: "wind-step", name: "風の身かわし", emoji: "💨", description: "20%の確率で相手の攻撃をよける。" }, boss: { name: "テンペスト", emoji: "🦅", level: 24, hp: 395, attack: 30, xp: 420, gold: 370 } },
-    { id: "moon", name: "月影の鏡城", x: 3540, y: 500, mechanic: "mirrors", hint: "鏡を回して光の道を出口までつなごう", ability: { id: "moon-mirror", name: "月影の鏡", emoji: "🌙", description: "とくぎのダメージが25%増える。" }, boss: { name: "ルナミラージュ", emoji: "🦄", level: 28, hp: 480, attack: 34, xp: 520, gold: 450 } },
-    { id: "abyss", name: "深淵の城", x: 540, y: 350, world: "boss", mechanic: "prisms", hint: "深淵の結晶を青・紫・白の順に調べよう", ability: { id: "abyss-strike", name: "深淵の一撃", emoji: "🌑", description: "攻撃ダメージが6増える。" }, boss: { name: "アビスロード", emoji: "🐙", level: 32, hp: 540, attack: 38, xp: 600, gold: 520 } },
-    { id: "iron", name: "鋼鉄の城", x: 2200, y: 450, world: "boss", mechanic: "torches", hint: "たいまつを「消・点・点」にしよう", ability: { id: "iron-wall", name: "鉄壁の守り", emoji: "🛡️", description: "受けるダメージを4減らす。" }, boss: { name: "アイアンキング", emoji: "🤖", level: 36, hp: 610, attack: 42, xp: 680, gold: 590 } },
-    { id: "storm", name: "雷鳴の城", x: 700, y: 1030, world: "boss", mechanic: "orbs", hint: "雷の球を左・中央・右の順に調べよう", ability: { id: "storm-surge", name: "雷鳴の力", emoji: "⚡", description: "すべての攻撃ダメージが15%増える。" }, boss: { name: "サンダーロード", emoji: "🐲", level: 40, hp: 690, attack: 46, xp: 760, gold: 660 } },
-    { id: "crystal", name: "水晶の城", x: 2050, y: 1320, world: "boss", mechanic: "constellation", hint: "水晶の向きを「左・上・下」に合わせよう", ability: { id: "crystal-heart", name: "水晶の心", emoji: "💎", description: "最大HPが25増える。" }, boss: { name: "クリスタルクイーン", emoji: "🦋", level: 44, hp: 780, attack: 50, xp: 850, gold: 740 } },
-    { id: "eclipse", name: "日蝕の城", x: 1320, y: 260, world: "boss", mechanic: "chimes", hint: "日蝕の鐘を右・中央・左の順に鳴らそう", ability: { id: "eclipse-drain", name: "日蝕の吸収", emoji: "🌘", description: "とくぎを使うとHPを10回復する。" }, boss: { name: "エクリプスドラゴン", emoji: "🐉", level: 48, hp: 880, attack: 55, xp: 1000, gold: 850 } },
-    { id: "overlord", name: "魔王の城", x: BOSS_REALM.width / 2, y: BOSS_REALM.height / 2, world: "boss", final: true, mechanic: "final", hint: "10種類すべての仕掛けを突破して、魔王の間へ進もう", ability: null, boss: { name: "魔王のマジモン", emoji: "👿", level: 100, hp: 1800, attack: 78, xp: 2500, gold: 2500 } }
+    { id: "green", name: "みどりの古城", x: 3570, y: 2630, mechanic: "runes", hint: "紋章を左・右・中央の順に調べよう", ability: { id: "forest-heal", name: "森のいやし", emoji: "🍃", description: "こうげきのたびにHPを4回復する。" }, boss: { name: "グランガード", emoji: "🦁", type: "草", level: 12, hp: 190, attack: 18, xp: 190, gold: 180 } },
+    { id: "tide", name: "みなもの水城", x: 2320, y: 680, mechanic: "boulder", hint: "大岩を押して床のスイッチに乗せよう", ability: { id: "tide-guard", name: "潮の結界", emoji: "🌊", description: "受けるダメージを3減らす。" }, boss: { name: "アクアドラ", emoji: "🐉", type: "水", level: 16, hp: 250, attack: 22, xp: 260, gold: 240 } },
+    { id: "ember", name: "ほのおの城", x: 1980, y: 1650, mechanic: "bells", hint: "鐘を右・左・中央の順に鳴らそう", ability: { id: "flame-power", name: "炎のちから", emoji: "🔥", description: "こうげきダメージが4増える。" }, boss: { name: "フレアライオン", emoji: "🦁", type: "火", level: 20, hp: 320, attack: 26, xp: 330, gold: 300 } },
+    { id: "sky", name: "かぜの天空城", x: 720, y: 1910, mechanic: "levers", hint: "3つのレバーを石碑の模様と同じにしよう", ability: { id: "wind-step", name: "風の身かわし", emoji: "💨", description: "20%の確率で相手の攻撃をよける。" }, boss: { name: "テンペスト", emoji: "🦅", type: "雷", level: 24, hp: 395, attack: 30, xp: 420, gold: 370 } },
+    { id: "moon", name: "月影の鏡城", x: 3540, y: 500, mechanic: "mirrors", hint: "鏡を回して光の道を出口までつなごう", ability: { id: "moon-mirror", name: "月影の鏡", emoji: "🌙", description: "とくぎのダメージが25%増える。" }, boss: { name: "ルナミラージュ", emoji: "🦄", type: "雷", level: 28, hp: 480, attack: 34, xp: 520, gold: 450 } },
+    { id: "abyss", name: "深淵の城", x: 540, y: 350, world: "boss", mechanic: "prisms", hint: "深淵の結晶を青・紫・白の順に調べよう", ability: { id: "abyss-strike", name: "深淵の一撃", emoji: "🌑", description: "攻撃ダメージが6増える。" }, boss: { name: "アビスロード", emoji: "🐙", type: "水", level: 32, hp: 540, attack: 38, xp: 600, gold: 520 } },
+    { id: "iron", name: "鋼鉄の城", x: 2200, y: 450, world: "boss", mechanic: "torches", hint: "たいまつを「消・点・点」にしよう", ability: { id: "iron-wall", name: "鉄壁の守り", emoji: "🛡️", description: "受けるダメージを4減らす。" }, boss: { name: "アイアンキング", emoji: "🤖", type: "土", level: 36, hp: 610, attack: 42, xp: 680, gold: 590 } },
+    { id: "storm", name: "雷鳴の城", x: 700, y: 1030, world: "boss", mechanic: "orbs", hint: "雷の球を左・中央・右の順に調べよう", ability: { id: "storm-surge", name: "雷鳴の力", emoji: "⚡", description: "すべての攻撃ダメージが15%増える。" }, boss: { name: "サンダーロード", emoji: "🐲", type: "雷", level: 40, hp: 690, attack: 46, xp: 760, gold: 660 } },
+    { id: "crystal", name: "水晶の城", x: 2050, y: 1320, world: "boss", mechanic: "constellation", hint: "水晶の向きを「左・上・下」に合わせよう", ability: { id: "crystal-heart", name: "水晶の心", emoji: "💎", description: "最大HPが25増える。" }, boss: { name: "クリスタルクイーン", emoji: "🦋", type: "土", level: 44, hp: 780, attack: 50, xp: 850, gold: 740 } },
+    { id: "eclipse", name: "日蝕の城", x: 1320, y: 260, world: "boss", mechanic: "chimes", hint: "日蝕の鐘を右・中央・左の順に鳴らそう", ability: { id: "eclipse-drain", name: "日蝕の吸収", emoji: "🌘", description: "とくぎを使うとHPを10回復する。" }, boss: { name: "エクリプスドラゴン", emoji: "🐉", type: "火", level: 48, hp: 880, attack: 55, xp: 1000, gold: 850 } },
+    { id: "overlord", name: "魔王の城", x: BOSS_REALM.width / 2, y: BOSS_REALM.height / 2, world: "boss", final: true, mechanic: "final", hint: "10種類すべての仕掛けを突破して、魔王の間へ進もう", ability: null, boss: { name: "魔王のマジモン", emoji: "👿", type: "雷", level: 100, hp: 1800, attack: 78, xp: 2500, gold: 2500 } }
   ].map((castle) => ({ ...castle, boss: { ...castle.boss, monster: castle.boss.name, id: `${castle.id}-boss`, kind: "boss" } }));
   const FINAL_GIMMICKS = [
     { id: "runes", name: "紋章", hint: "紋章を左・右・中央の順に調べよう" },
@@ -49,20 +51,66 @@
     { id: "constellation", name: "星座の水晶", hint: "水晶の向きを「左・上・下」に合わせよう" },
     { id: "chimes", name: "日蝕の鐘", hint: "鐘を右・中央・左の順に鳴らそう" }
   ];
+  const TYPE_MATCHUPS = {
+    火: { strong: ["草"], weak: ["水", "土"] },
+    水: { strong: ["火", "土"], weak: ["草", "雷"] },
+    草: { strong: ["水", "土"], weak: ["火"] },
+    土: { strong: ["火", "雷"], weak: ["水", "草"] },
+    雷: { strong: ["水", "土"], weak: [] }
+  };
+  const TYPE_LABELS = { 火: "否", 水: "視", 草: "苦（くさ）", 土: "槌", 雷: "来" };
+  const SPECIAL_MOVES = {
+    火: { name: "否", description: "敵の攻撃を否定し、次の攻撃を必ず無効化する。" },
+    水: { name: "視", description: "姿を見失わせ、確定急所・攻撃力2倍の一撃を放つ。" },
+    草: { name: "苦（くさ）", description: "10から倍増する継続ダメージを5ターン与える。" },
+    土: { name: "槌", description: "高速の5連打でダメージを与える。" },
+    雷: { name: "来", description: "敵を引き寄せ、確定急所の3連続攻撃を放つ。" }
+  };
+  function typeEffectiveness(attackerType, defenderType) {
+    const matchup = TYPE_MATCHUPS[attackerType];
+    if (matchup?.strong.includes(defenderType)) return 1.5;
+    if (matchup?.weak.includes(defenderType)) return 0.5;
+    return 1;
+  }
+  function effectivenessText(multiplier) {
+    return multiplier > 1 ? "タイプ相性ばつぐん！" : multiplier < 1 ? "タイプ相性はいまひとつ…" : "";
+  }
   const characters = [
-    { id: "goro", name: "ゴロー", emoji: "🐕", role: "たいりょく自慢", description: "元気いっぱいの犬。体力が高く、長く戦える。", hp: 50, attack: 10, defense: 5, color: "#fff0d9", evolutions: [
+    { id: "goro", name: "ゴロー", emoji: "🐕", type: "火", role: "たいりょく自慢", description: "元気いっぱいの犬。体力が高く、長く戦える。", hp: 50, attack: 10, defense: 5, color: "#fff0d9", evolutions: [
       { level: 10, name: "ゴロウル", emoji: "🐺", role: "たくましいオオカミ", hp: 85, attack: 16, defense: 12, color: "#e9e4d7" },
       { level: 30, name: "ゴロガード", emoji: "🦁", role: "百獣の守り手", hp: 130, attack: 25, defense: 20, color: "#f5e4ad" }
     ] },
-    { id: "waniru", name: "ワニール", emoji: "🐊", role: "こうげき自慢", description: "力持ちのワニ。攻撃力が高く、大ダメージ。", hp: 10, attack: 20, defense: 5, color: "#e5f1d9", evolutions: [
+    { id: "waniru", name: "ワニール", emoji: "🐊", type: "水", role: "こうげき自慢", description: "力持ちのワニ。攻撃力が高く、大ダメージ。", hp: 10, attack: 20, defense: 5, color: "#e5f1d9", evolutions: [
       { level: 10, name: "ワニザウル", emoji: "🐲", role: "きょうりゅうの大アゴ", hp: 55, attack: 34, defense: 12, color: "#d8ebcf" },
       { level: 30, name: "ワニキング", emoji: "🐉", role: "水辺の王者", hp: 95, attack: 50, defense: 22, color: "#c5e1c4" }
     ] },
-    { id: "kametaro", name: "カメタロウ", emoji: "🐢", role: "ぼうぎょ自慢", description: "がんじょうな亀。防御力が高く、ダメージを抑える。", hp: 23, attack: 10, defense: 20, color: "#e2f0e2", evolutions: [
+    { id: "kametaro", name: "カメタロウ", emoji: "🐢", type: "草", role: "ぼうぎょ自慢", description: "がんじょうな亀。防御力が高く、ダメージを抑える。", hp: 23, attack: 10, defense: 20, color: "#e2f0e2", evolutions: [
       { level: 10, name: "カメガメ", emoji: "🐢", role: "大地の甲羅", hp: 60, attack: 16, defense: 38, color: "#d7ebd8" },
       { level: 30, name: "カメダイオ", emoji: "🐉", role: "不落の守護竜", hp: 105, attack: 26, defense: 58, color: "#c5e4d0" }
     ] }
   ];
+  const professor = { name: "博士", x: 510, y: 450, color: "#87a2b9" };
+  function chapter3BossTeam() {
+    return characters
+      .filter((character) => character.id !== state.characterId)
+      .map((character) => {
+        const finalForm = character.evolutions[character.evolutions.length - 1];
+        return {
+          id: `shadow-${character.id}`,
+          name: "闇に支配された最終形態",
+          monster: `闇落ちした${finalForm.name}`,
+          emoji: finalForm.emoji,
+          type: finalForm.type,
+          level: 1000,
+          hp: 1000,
+          attack: 90,
+          defense: finalForm.defense,
+          xp: 0,
+          gold: 0,
+          kind: "chapter3"
+        };
+      });
+  }
   const towns = [
     { id: "midori", name: "みどり町", icon: "🏡", x: 420, y: 430, color: "#b9d89f", shop: "こもれび商店", greeting: "森のめぐみがいっぱいの町。", items: ["potion", "captureBall", "experience", "leaf"] },
     { id: "minato", name: "みなと町", icon: "⛵", x: 1690, y: 390, color: "#a9d8d1", shop: "うみかぜマート", greeting: "海の風と、元気が出るおみせ。", items: ["potion", "captureBall", "experience", "tide"] },
@@ -92,26 +140,26 @@
   };
   const bossTown = { id: "bossTown", name: "ボスマジモン町", icon: "🌌", x: BOSS_REALM.town.x, y: BOSS_REALM.town.y, color: "#b7a3d8", shop: "ゲート商会", greeting: "異世界の力を秘めた道具がそろっている。", items: ["potion", "captureBall", "experience", "stardust", "cloud", "moon"] };
   const trainers = [
-    { id: "hana", name: "はな", title: "おはなトレーナー", monster: "ミツバ", emoji: "🐰", level: 2, hp: 34, attack: 7, xp: 24, gold: 26, x: 650, y: 555, color: "#dc8fa6" },
-    { id: "kai", name: "カイ", title: "うみべのトレーナー", monster: "アワン", emoji: "🦦", level: 3, hp: 43, attack: 8, xp: 34, gold: 38, x: 1480, y: 535, color: "#72aab2" },
-    { id: "renga", name: "レンガ", title: "やまみちトレーナー", monster: "ポカリ", emoji: "🐻", level: 4, hp: 53, attack: 10, xp: 46, gold: 52, x: 945, y: 1090, color: "#c78057" },
-    { id: "yui", name: "ユイ", title: "ほしぞらトレーナー", monster: "キラリン", emoji: "🦉", level: 5, hp: 60, attack: 10, xp: 52, gold: 58, x: 2840, y: 700, color: "#8a79ad" },
-    { id: "toma", name: "トウマ", title: "ゆきやまトレーナー", monster: "ユキポン", emoji: "🐧", level: 6, hp: 68, attack: 11, xp: 60, gold: 64, x: 820, y: 2200, color: "#739ab4" },
-    { id: "nagi", name: "ナギ", title: "さんごトレーナー", monster: "サンゴン", emoji: "🦀", level: 7, hp: 76, attack: 12, xp: 68, gold: 72, x: 3050, y: 1830, color: "#cb7c69" },
-    { id: "suzu", name: "スズ", title: "つきみトレーナー", monster: "ルナモ", emoji: "🐱", level: 8, hp: 86, attack: 13, xp: 78, gold: 82, x: 2220, y: 2660, color: "#8491bf" }
+    { id: "hana", name: "はな", title: "おはなトレーナー", monster: "ミツバ", emoji: "🐰", type: "草", level: 2, hp: 34, attack: 7, xp: 24, gold: 26, x: 650, y: 555, color: "#dc8fa6" },
+    { id: "kai", name: "カイ", title: "うみべのトレーナー", monster: "アワン", emoji: "🦦", type: "水", level: 3, hp: 43, attack: 8, xp: 34, gold: 38, x: 1480, y: 535, color: "#72aab2" },
+    { id: "renga", name: "レンガ", title: "やまみちトレーナー", monster: "ポカリ", emoji: "🐻", type: "土", level: 4, hp: 53, attack: 10, xp: 46, gold: 52, x: 945, y: 1090, color: "#c78057" },
+    { id: "yui", name: "ユイ", title: "ほしぞらトレーナー", monster: "キラリン", emoji: "🦉", type: "雷", level: 5, hp: 60, attack: 10, xp: 52, gold: 58, x: 2840, y: 700, color: "#8a79ad" },
+    { id: "toma", name: "トウマ", title: "ゆきやまトレーナー", monster: "ユキポン", emoji: "🐧", type: "水", level: 6, hp: 68, attack: 11, xp: 60, gold: 64, x: 820, y: 2200, color: "#739ab4" },
+    { id: "nagi", name: "ナギ", title: "さんごトレーナー", monster: "サンゴン", emoji: "🦀", type: "水", level: 7, hp: 76, attack: 12, xp: 68, gold: 72, x: 3050, y: 1830, color: "#cb7c69" },
+    { id: "suzu", name: "スズ", title: "つきみトレーナー", monster: "ルナモ", emoji: "🐱", type: "火", level: 8, hp: 86, attack: 13, xp: 78, gold: 82, x: 2220, y: 2660, color: "#8491bf" }
   ];
   const patches = [
-    { id: "meadow", x: 835, y: 680, monster: "ハネッコ", emoji: "🐤", level: 1, hp: 25, attack: 5, xp: 13, gold: 8, kind: "wild" },
-    { id: "woods", x: 1130, y: 570, monster: "モリモン", emoji: "🦝", level: 2, hp: 33, attack: 7, xp: 18, gold: 11, kind: "wild" },
-    { id: "shore", x: 1780, y: 740, monster: "ぷかり", emoji: "🐸", level: 3, hp: 40, attack: 8, xp: 24, gold: 14, kind: "wild" },
-    { id: "hills", x: 1360, y: 1050, monster: "コロガル", emoji: "🦔", level: 4, hp: 50, attack: 10, xp: 31, gold: 17, kind: "wild" },
-    { id: "south", x: 500, y: 1120, monster: "モコリン", emoji: "🐑", level: 2, hp: 32, attack: 6, xp: 17, gold: 10, kind: "wild" },
-    { id: "starlight", x: 2780, y: 540, monster: "キラボシ", emoji: "🦉", level: 5, hp: 55, attack: 10, xp: 38, gold: 20, kind: "wild" },
-    { id: "breeze", x: 3800, y: 1430, monster: "そよまる", emoji: "🦋", level: 6, hp: 63, attack: 11, xp: 44, gold: 23, kind: "wild" },
-    { id: "coral", x: 3150, y: 2050, monster: "サンゴン", emoji: "🦀", level: 7, hp: 70, attack: 12, xp: 50, gold: 26, kind: "wild" },
-    { id: "snow", x: 720, y: 2510, monster: "ユキポン", emoji: "🐧", level: 6, hp: 64, attack: 11, xp: 45, gold: 22, kind: "wild" },
-    { id: "cloud", x: 1770, y: 2220, monster: "くもたろう", emoji: "🐏", level: 7, hp: 72, attack: 12, xp: 51, gold: 26, kind: "wild" },
-    { id: "moon", x: 2850, y: 2900, monster: "ルナモ", emoji: "🐈", level: 8, hp: 84, attack: 13, xp: 60, gold: 30, kind: "wild" }
+    { id: "meadow", x: 835, y: 680, monster: "ハネッコ", emoji: "🐤", type: "草", level: 1, hp: 25, attack: 5, xp: 13, gold: 8, kind: "wild" },
+    { id: "woods", x: 1130, y: 570, monster: "モリモン", emoji: "🦝", type: "草", level: 2, hp: 33, attack: 7, xp: 18, gold: 11, kind: "wild" },
+    { id: "shore", x: 1780, y: 740, monster: "ぷかり", emoji: "🐸", type: "水", level: 3, hp: 40, attack: 8, xp: 24, gold: 14, kind: "wild" },
+    { id: "hills", x: 1360, y: 1050, monster: "コロガル", emoji: "🦔", type: "土", level: 4, hp: 50, attack: 10, xp: 31, gold: 17, kind: "wild" },
+    { id: "south", x: 500, y: 1120, monster: "モコリン", emoji: "🐑", type: "火", level: 2, hp: 32, attack: 6, xp: 17, gold: 10, kind: "wild" },
+    { id: "starlight", x: 2780, y: 540, monster: "キラボシ", emoji: "🦉", type: "雷", level: 5, hp: 55, attack: 10, xp: 38, gold: 20, kind: "wild" },
+    { id: "breeze", x: 3800, y: 1430, monster: "そよまる", emoji: "🦋", type: "雷", level: 6, hp: 63, attack: 11, xp: 44, gold: 23, kind: "wild" },
+    { id: "coral", x: 3150, y: 2050, monster: "サンゴン", emoji: "🦀", type: "水", level: 7, hp: 70, attack: 12, xp: 50, gold: 26, kind: "wild" },
+    { id: "snow", x: 720, y: 2510, monster: "ユキポン", emoji: "🐧", type: "水", level: 6, hp: 64, attack: 11, xp: 45, gold: 22, kind: "wild" },
+    { id: "cloud", x: 1770, y: 2220, monster: "くもたろう", emoji: "🐏", type: "雷", level: 7, hp: 72, attack: 12, xp: 51, gold: 26, kind: "wild" },
+    { id: "moon", x: 2850, y: 2900, monster: "ルナモ", emoji: "🐈", type: "火", level: 8, hp: 84, attack: 13, xp: 60, gold: 30, kind: "wild" }
   ];
   const starterGrass = [
     { id: "starter-waniru", starterId: "waniru", x: 3570, y: 2465 },
@@ -120,9 +168,9 @@
   ];
   const buffStock = Object.fromEntries(Object.keys(products).filter((id) => products[id].attackBonus || products[id].defenseBonus).map((id) => [id, 0]));
   const defaultCastle = { active: false, castleId: 0, room: 0, playerX: 100, playerY: 300 };
-  const defaultCastleProgress = () => ({ solved: false, progress: 0, boulderSteps: 0, levers: [0, 0, 0], mirrors: [0, 0, 0], finalStep: 0, bossDefeated: false });
+  const defaultCastleProgress = () => ({ solved: false, progress: 0, boulderSteps: 0, levers: [0, 0, 0], mirrors: [0, 0, 0], finalStep: 0, bossDefeated: false, bossDefeatedThisVisit: false });
   const defaultRealm = { active: false, playerX: BOSS_REALM.gate.x, playerY: BOSS_REALM.gate.y, storySeen: false };
-  const defaults = { x: 475, y: 525, facing: 0, characterId: null, party: [], level: 1, xp: 0, gold: 80, wins: 0, potions: 0, captureBalls: 2, seenMonsters: [], capturedMonsters: [], starterCatchUsed: [], monsterLevels: {}, defeated: [], stock: buffStock, buff: null, patchReady: {}, patchRefresh: {}, castle: defaultCastle, castles: CASTLES.map(defaultCastleProgress), realm: defaultRealm, gameCleared: false };
+  const defaults = { x: 475, y: 525, facing: 0, characterId: null, party: [], level: 1, xp: 0, gold: 80, wins: 0, potions: 0, captureBalls: 2, seenMonsters: [], capturedMonsters: [], starterCatchUsed: [], monsterLevels: {}, defeated: [], stock: buffStock, buff: null, patchReady: {}, patchRefresh: {}, castle: defaultCastle, castles: CASTLES.map(defaultCastleProgress), realm: defaultRealm, gameCleared: false, chapter3Cleared: false, lightOrbOwned: false, lightOrbUsed: false };
   function allBossesDefeatedMain(progress) {
     return Array.isArray(progress) && MAIN_CASTLE_COUNT <= progress.length && progress.slice(0, MAIN_CASTLE_COUNT).every((castle) => castle?.bossDefeated === true);
   }
@@ -162,7 +210,7 @@
     try {
       const saved = START_NEW_GAME ? null : window.TrainingRpgSaveStorage.loadSlot(SAVE_SLOT_ID);
       if (!saved || typeof saved !== "object") return { ...defaults, defeated: [], stock: { ...defaults.stock }, patchReady: {} };
-      const gameCleared = saved.gameCleared === true || saved.castles?.[FINAL_CASTLE_INDEX]?.bossDefeated === true;
+      const gameCleared = saved.gameCleared === true || saved.chapter3Cleared === true || saved.castles?.[FINAL_CASTLE_INDEX]?.bossDefeated === true;
       const resetFinalCastle = saved.castle?.active === true
         && saved.castle?.castleId === FINAL_CASTLE_INDEX
         && !gameCleared
@@ -196,6 +244,9 @@
         starterCatchUsed: Array.isArray(saved.starterCatchUsed) ? [...new Set(saved.starterCatchUsed.filter((id) => characters.some((character) => character.id === id)))] : [],
         monsterLevels,
         gameCleared,
+        chapter3Cleared: saved.chapter3Cleared === true,
+        lightOrbOwned: saved.lightOrbOwned === true,
+        lightOrbUsed: saved.lightOrbOwned === true && saved.lightOrbUsed === true,
         stock: { ...defaults.stock, ...(saved.stock && typeof saved.stock === "object" ? saved.stock : {}) },
         patchReady: saved.patchReady && typeof saved.patchReady === "object" ? saved.patchReady : {},
         patchRefresh: saved.patchRefresh && typeof saved.patchRefresh === "object" ? saved.patchRefresh : {},
@@ -211,7 +262,7 @@
         realm: {
           ...defaultRealm,
           ...(saved.realm && typeof saved.realm === "object" ? saved.realm : {}),
-          active: saved.realm?.active === true && allBossesDefeatedMain(saved.castles),
+          active: saved.realm?.active === true && (gameCleared || allBossesDefeatedMain(saved.castles)),
           playerX: Number.isFinite(saved.realm?.playerX) ? Math.max(80, Math.min(BOSS_REALM.width - 80, saved.realm.playerX)) : defaultRealm.playerX,
           playerY: Number.isFinite(saved.realm?.playerY) ? Math.max(80, Math.min(BOSS_REALM.height - 80, saved.realm.playerY)) : defaultRealm.playerY,
           storySeen: saved.realm?.storySeen === true
@@ -232,7 +283,8 @@
             levers: Array.isArray(progress.levers) ? [0, 1, 2].map((i) => progress.levers[i] === 1 ? 1 : 0) : [0, 0, 0],
             mirrors: Array.isArray(progress.mirrors) ? [0, 1, 2].map((i) => Number.isInteger(progress.mirrors[i]) ? ((progress.mirrors[i] % 4) + 4) % 4 : 0) : [0, 0, 0],
             finalStep,
-            bossDefeated: progress.bossDefeated === true
+            bossDefeated: progress.bossDefeated === true,
+            bossDefeatedThisVisit: progress.bossDefeatedThisVisit === true
           };
         })
       };
@@ -289,7 +341,7 @@
     const activeId = battle?.party?.[battle.partyIndex]?.id;
     return monsterById(activeId || state.party[0] || state.characterId);
   };
-  const mainRealmUnlocked = () => allBossesDefeatedMain(state.castles);
+  const mainRealmUnlocked = () => state.gameCleared || allBossesDefeatedMain(state.castles);
   const finalCastleUnlocked = () => allBossesDefeatedRealm(state.castles);
   function visibleBossRealmCastles() {
     const castles = CASTLES.slice(MAIN_CASTLE_COUNT, FINAL_CASTLE_INDEX).map((castle, offset) => ({
@@ -383,19 +435,20 @@
     const dexRegistered = new Set([state.characterId, ...state.capturedMonsters].filter(Boolean)).size + state.castles.filter((castle) => castle.bossDefeated).length;
     document.getElementById("dexCount").textContent = `${dexRegistered} / ${dexTotal}`;
     const nextCastleIndex = state.castles.findIndex((castle) => !castle.bossDefeated);
-    document.getElementById("questText").textContent = state.gameCleared
-      ? "全クリア！世界に平和が戻った！"
-      : nextCastleIndex < 0
-        ? "すべての城を攻略！"
-        : nextCastleIndex === FINAL_CASTLE_INDEX
-          ? state.realm.active ? "異世界の中央に現れた魔王の城へ！" : "ゲートから異世界の魔王の城へ！"
-      : nextCastleIndex >= MAIN_CASTLE_COUNT && !state.realm.active
-        ? "魔法のゲートからボスマジモン町へ！"
-        : `${CASTLES[nextCastleIndex].name}のボスに挑戦しよう`;
+    let questText;
+    if (state.chapter3Cleared) questText = "全クリア！世界に平和が戻った！";
+    else if (state.gameCleared) questText = state.realm.active
+      ? "第2章ゲートから戻って、みどり町の博士を訪ねよう"
+      : state.lightOrbOwned ? "第3章ゲートで最終戦へ！" : "みどり町の博士から光のオーブを手に入れよう";
+    else if (nextCastleIndex < 0) questText = "すべての城を攻略！";
+    else if (nextCastleIndex === FINAL_CASTLE_INDEX) questText = state.realm.active ? "異世界の中央に現れた魔王の城へ！" : "ゲートから異世界の魔王の城へ！";
+    else if (nextCastleIndex >= MAIN_CASTLE_COUNT && !state.realm.active) questText = "魔法のゲートからボスマジモン町へ！";
+    else questText = `${CASTLES[nextCastleIndex].name}のボスに挑戦しよう`;
+    document.getElementById("questText").textContent = questText;
     document.getElementById("magimonPortrait").textContent = character?.emoji || "❔";
     document.getElementById("magimonPortrait").style.background = character?.color || "#f0f3ed";
     document.getElementById("playerName").textContent = character?.name || "マジモン未選択";
-    document.getElementById("playerStats").textContent = character ? `攻 ${character.attack} · 防 ${character.defense}` : "最初にキャラクターを選ぼう";
+    document.getElementById("playerStats").textContent = character ? `タイプ ${character.type} · 攻 ${character.attack} · 防 ${character.defense}` : "最初にキャラクターを選ぼう";
     document.getElementById("mapPlayerLegend").textContent = "🧑 トレーナー";
     document.getElementById("mapMagimonLegend").textContent = `${character?.emoji || "❔"} ${character?.name || "マジモン"}`;
     const currentPlayerHp = battle ? battle.playerHp : maxPlayerHp();
@@ -409,7 +462,7 @@
       <button class="character-choice" type="button" data-character="${character.id}">
         <span class="choice-portrait" style="background:${character.color}">${character.emoji}</span>
         <span class="choice-name">${character.name}</span>
-        <span class="choice-role">${character.role}</span>
+        <span class="choice-role">${character.type}タイプ · ${character.role}</span>
         <span class="choice-description">${character.description}</span>
         <span class="choice-stats"><span>❤️ HP <strong>${character.hp}</strong></span><span>⚔️ 攻 <strong>${character.attack}</strong></span><span>🛡️ 防 <strong>${character.defense}</strong></span></span>
         <span class="choice-start">このキャラクターで冒険！</span>
@@ -487,6 +540,7 @@
         title: trainer.title,
         monster: species.monster,
         emoji: species.emoji,
+        type: species.type,
         level: trainer.level,
         hp: trainer.hp,
         attack: trainer.attack,
@@ -507,7 +561,7 @@
       const form = current ? playerCharacter() : character;
       const stage = current ? character.evolutions.filter((evolution) => state.level >= evolution.level).length + 1 : 1;
       const evolutionPath = [character.name, ...character.evolutions.map((evolution) => `${evolution.name} (Lv.${evolution.level})`)].map(escapeHtml).join(" → ");
-      return `<article class="dex-entry ${current || caught ? "is-caught" : unlocked ? "is-seen" : "is-unknown"}"><span class="dex-emoji" style="background:${unlocked ? form.color : "#edf0e9"}">${unlocked ? form.emoji : "❔"}</span><span class="dex-info"><strong>${unlocked ? escapeHtml(form.name) : "？？？"}</strong><small>${unlocked ? `HP ${form.hp} · 攻 ${form.attack} · 防 ${form.defense}` : "第1章クリア後、対応する城の近くに出現"}</small>${unlocked ? `<small class="dex-evolution-path">${evolutionPath}</small>` : ""}</span><span class="dex-status">${current ? `冒険中 · ${stage}段階` : caught ? "GET!" : unlocked ? "草むらで探そう" : "未解放"}</span></article>`;
+      return `<article class="dex-entry ${current || caught ? "is-caught" : unlocked ? "is-seen" : "is-unknown"}"><span class="dex-emoji" style="background:${unlocked ? form.color : "#edf0e9"}">${unlocked ? form.emoji : "❔"}</span><span class="dex-info"><strong>${unlocked ? escapeHtml(form.name) : "？？？"}</strong><small>${unlocked ? `${form.type}タイプ · HP ${form.hp} · 攻 ${form.attack} · 防 ${form.defense}` : "第1章クリア後、対応する城の近くに出現"}</small>${unlocked ? `<small class="dex-evolution-path">${evolutionPath}</small>` : ""}</span><span class="dex-status">${current ? `冒険中 · ${stage}段階` : caught ? "GET!" : unlocked ? "草むらで探そう" : "未解放"}</span></article>`;
     });
     const wildEntries = patches.map((patch) => {
       const caught = state.capturedMonsters.includes(patch.id);
@@ -515,14 +569,14 @@
       const label = caught ? "GET!" : seen ? "発見！" : "？？？";
       const name = seen ? escapeHtml(patch.monster) : "？？？";
       const emoji = seen ? patch.emoji : "❔";
-      const details = caught ? `Lv.${patch.level} · HP ${patch.hp} · 攻 ${patch.attack}` : seen ? `Lv.${patch.level} · まだ仲間になっていない` : "まだ出会っていない";
+      const details = caught ? `${patch.type}タイプ · Lv.${patch.level} · HP ${patch.hp} · 攻 ${patch.attack}` : seen ? `${patch.type}タイプ · Lv.${patch.level} · まだ仲間になっていない` : "まだ出会っていない";
       return `<article class="dex-entry ${caught ? "is-caught" : seen ? "is-seen" : "is-unknown"}"><span class="dex-emoji">${emoji}</span><span class="dex-info"><strong>${name}</strong><small>${details}</small></span><span class="dex-status">${label}</span></article>`;
     });
     const bossEntries = CASTLES.map((castle, index) => {
       const seen = state.seenMonsters.includes(castle.boss.id);
       const defeated = state.castles[index].bossDefeated;
       const ability = castle.ability ? `<small>${castle.ability.emoji} 能力「${escapeHtml(castle.ability.name)}」 · ${escapeHtml(castle.ability.description)}</small>` : "";
-      return `<article class="dex-entry ${defeated ? "is-caught" : seen ? "is-seen" : "is-unknown"}"><span class="dex-emoji">${seen ? castle.boss.emoji : "❔"}</span><span class="dex-info"><strong>${seen ? escapeHtml(castle.boss.name) : "？？？"}</strong><small>${seen ? `Lv.${castle.boss.level} · ${escapeHtml(castle.name)}のボス` : `${escapeHtml(castle.name)} · 未発見`}</small>${ability}</span><span class="dex-status">${defeated ? castle.final ? "撃破・全クリア" : "撃破・能力獲得" : seen ? "発見！" : "？？？"}</span></article>`;
+      return `<article class="dex-entry ${defeated ? "is-caught" : seen ? "is-seen" : "is-unknown"}"><span class="dex-emoji">${seen ? castle.boss.emoji : "❔"}</span><span class="dex-info"><strong>${seen ? escapeHtml(castle.boss.name) : "？？？"}</strong><small>${seen ? `${castle.boss.type}タイプ · Lv.${castle.boss.level} · ${escapeHtml(castle.name)}のボス` : `${escapeHtml(castle.name)} · 未発見`}</small>${ability}</span><span class="dex-status">${defeated ? castle.final ? "撃破・全クリア" : "撃破・能力獲得" : seen ? "発見！" : "？？？"}</span></article>`;
     });
     const entries = [...starterEntries, ...wildEntries, ...bossEntries].join("");
     const registeredCount = new Set([state.characterId, ...state.capturedMonsters].filter(Boolean)).size + state.castles.filter((castle) => castle.bossDefeated).length;
@@ -553,7 +607,7 @@
     openShop(town);
     showToast(`${item.name}を買ったよ！`);
   }
-  function startBattle(opponent) {
+  function startBattle(opponent, options = {}) {
     if (battle || encounterAnimation || !dialogLayer.hidden) return;
     if (opponent.kind === "trainer" && state.defeated.includes(opponent.id)) return;
     if (opponent.kind === "wild" && state.patchReady[opponent.id] === false) { showToast("草むらは静かだね。少し歩くと、また出会えそう。"); return; }
@@ -566,20 +620,30 @@
     const buff = Object.keys(products).find((id) => (products[id].attackBonus || products[id].defenseBonus) && state.stock[id] > 0) || null;
     if (buff) { state.stock[buff]--; state.buff = buff; }
     const hpBonus = unlockedCastleAbilities().some((ability) => ability.id === "crystal-heart") ? 25 : 0;
-    const party = state.party.map((id) => {
+    const partyIds = options.partyIds || state.party;
+    const party = partyIds.map((id) => {
       const monster = monsterById(id);
       return { id, currentHp: monster.hp + Math.max(0, monster.level - 1) * 8 + hpBonus };
     });
     const team = opponent.kind === "trainer" ? (opponent.team || [opponent]) : null;
     const firstOpponent = team ? team[0] : opponent;
+    const chapter3Team = options.chapter3Team || null;
     battle = {
       opponent: { ...firstOpponent, currentHp: firstOpponent.hp },
       trainerTeam: team,
       trainerIndex: 0,
+      chapter3Team,
+      chapter3Index: 0,
+      lightOrbActive: Boolean(chapter3Team && state.lightOrbUsed),
       party,
       partyIndex: 0,
       playerHp: party[0]?.currentHp || 0,
-      log: opponent.kind === "trainer" ? `${opponent.name}が3匹のマジモンで勝負をしかけてきた！` : opponent.kind === "boss" ? `${opponent.monster}が立ちはだかった！` : `草むらから${opponent.monster}があらわれた！`,
+      specialUses: 0,
+      guardNextAttack: false,
+      ongoingDamage: null,
+      log: chapter3Team
+        ? state.lightOrbUsed ? "光のオーブの力が続いている！最初の仲間とともに、闇落ちしたマジモンに立ち向かおう。" : state.lightOrbOwned ? "闇の力が強すぎる！光のオーブを使って、敵の守りを打ち破ろう。" : "闇のバリアに守られている！攻撃は通らない。みどり町の博士から光のオーブを手に入れよう。"
+        : opponent.kind === "trainer" ? `${opponent.name}が3匹のマジモンで勝負をしかけてきた！` : opponent.kind === "boss" ? `${opponent.monster}が立ちはだかった！` : `草むらから${opponent.monster}があらわれた！`,
       busy: false
     };
     if (buff) battle.log += ` ${products[buff].name}の効果が発動！`;
@@ -589,16 +653,28 @@
     if (!battle) return;
     const enemy = battle.opponent;
     const done = Boolean(battle.result);
+    const player = playerCharacter();
+    const specialMove = SPECIAL_MOVES[player?.type] || SPECIAL_MOVES.草;
+    const specialCount = battle.specialUses;
+    const specialButtonLabel = specialCount >= 3
+      ? "特技使用上限"
+      : specialCount >= 2
+      ? `${TYPE_LABELS[player?.type] || "苦"} 必殺技`
+      : `${player?.name || "マジモン"}のとくぎ`;
+    const matchup = typeEffectiveness(player?.type, enemy.type);
+    const matchupLabel = matchup > 1 ? "有利" : matchup < 1 ? "不利" : "ふつう";
     const alreadyCaught = enemy.kind === "wild" && state.capturedMonsters.includes(enemy.speciesId || enemy.id);
     const starterGuarantee = enemy.kind === "wild" && starterCaptureGuaranteeAvailable(enemy.speciesId || enemy.id);
     const captureAction = enemy.kind === "wild" && !alreadyCaught
       ? `<button class="capture-button" type="button" data-battle="capture" ${battle.busy || state.captureBalls < 1 ? "disabled" : ""}>${starterGuarantee ? "🎁 初回ゲット確定" : "🔴 ゲットボール"} (${state.captureBalls})</button>`
       : "";
-    const actions = done ? `<button class="primary-button full-button" type="button" data-battle="finish">${battle.reward?.gameCleared ? "エンディングを閉じて制覇を祝う" : battle.reward?.castleClear ? "城の外へ出て制覇を祝う！" : "フィールドにもどる"}</button>` :
-      `<div class="battle-actions"><button class="primary-button" type="button" data-battle="attack" ${battle.busy ? "disabled" : ""}>⚔️ ${playerCharacter()?.name || "マジモン"}のこうげき</button><button class="secondary-button" type="button" data-battle="special" ${battle.busy ? "disabled" : ""}>✨ ${playerCharacter()?.name || "マジモン"}のとくぎ</button><button class="secondary-button" type="button" data-battle="potion" ${battle.busy || state.potions < 1 || battle.playerHp >= maxPlayerHp() ? "disabled" : ""}>🧪 きずぐすり (${state.potions})</button>${captureAction}<button class="secondary-button" type="button" data-battle="run" ${battle.busy || enemy.kind === "trainer" || enemy.kind === "boss" ? "disabled" : ""}>🏃 にげる</button></div>`;
-    const title = done ? battle.reward?.gameCleared ? "全クリア！" : battle.result === "caught" ? "ゲット成功！" : battle.result === "win" ? "やったね！" : battle.result === "lose" ? "おつかれさま" : "ぶじに離れたよ" : "モンスターバトル";
-    const endingScreen = battle.reward?.gameCleared
-      ? `<section class="ending-screen" aria-label="ゲームクリア"><span>🏆</span><p>GAME CLEAR</p><strong>世界に平和が戻った！</strong><small>魔王のマジモンを倒し、11個すべての城を攻略したよ。</small></section>`
+    const actions = done ? `<button class="primary-button full-button" type="button" data-battle="finish">${battle.reward?.chapter3Clear ? "エンディングを閉じて冒険へ" : battle.reward?.gameCleared ? "第2章クリアを閉じる" : battle.reward?.castleClear ? "城の外へ出て制覇を祝う！" : "フィールドにもどる"}</button>` :
+      `<div class="battle-actions">${battle.chapter3Team && state.lightOrbOwned && !battle.lightOrbActive ? `<button class="secondary-button" type="button" data-battle="light-orb" ${battle.busy ? "disabled" : ""}>🔮 光のオーブを使う</button>` : ""}<button class="primary-button" type="button" data-battle="attack" ${battle.busy ? "disabled" : ""}>⚔️ ${player?.name || "マジモン"}のこうげき</button><button class="secondary-button" type="button" data-battle="special" ${battle.busy || specialCount >= 3 ? "disabled" : ""}>✨ ${specialButtonLabel} · ${specialCount}/3</button><button class="secondary-button" type="button" data-battle="potion" ${battle.busy || state.potions < 1 || battle.playerHp >= maxPlayerHp() ? "disabled" : ""}>🧪 きずぐすり (${state.potions})</button>${captureAction}<button class="secondary-button" type="button" data-battle="run" ${battle.busy || enemy.kind === "trainer" || enemy.kind === "boss" && !battle.chapter3Team ? "disabled" : ""}>🏃 にげる</button></div>`;
+    const title = done ? battle.reward?.chapter3Clear ? "第3章クリア！" : battle.reward?.gameCleared ? "第2章クリア！" : battle.result === "caught" ? "ゲット成功！" : battle.result === "win" ? "やったね！" : battle.result === "lose" ? "おつかれさま" : "ぶじに離れたよ" : "モンスターバトル";
+    const endingScreen = battle.reward?.chapter3Clear
+      ? `<section class="ending-screen" aria-label="第3章クリア"><span>🏆</span><p>CHAPTER 3 COMPLETE</p><strong>マジモンたちを闇から救い出した！</strong><small>最初の仲間とともに、世界に平和を取り戻した。</small></section>`
+      : battle.reward?.gameCleared
+        ? `<section class="ending-screen" aria-label="第2章クリア"><span>🏆</span><p>CHAPTER 2 COMPLETE</p><strong>魔王のマジモンを倒した！</strong><small>みどり町の博士が、第3章の手がかりを知っているようだ。</small></section>`
       : "";
     const abilityReward = battle.reward?.ability
       ? `<br><strong>${battle.reward.ability.emoji} 能力「${escapeHtml(battle.reward.ability.name)}」を獲得！</strong><br>${escapeHtml(battle.reward.ability.description)}`
@@ -606,40 +682,90 @@
     const newStory = battle.reward?.storyStarted
       ? "<br><strong>新しいストーリーが始まった！</strong><br>マップ中央に魔法のゲートが開いた。ゲートの先のボスマジモン町へ向かおう！"
       : "";
-    const reward = done && battle.reward ? `<div class="result-box${battle.reward.gameCleared ? " is-ending" : ""}"><strong>+${battle.reward.xp} XP</strong>　 · 　<strong>+${battle.reward.gold} G</strong><br>いっしょに強くなったね！${abilityReward}${newStory}</div>` : "";
-    const teamStatus = battle.trainerTeam ? `<p class="battle-team-count">${battle.opponent.name}の手持ち ${battle.trainerIndex + 1} / 3</p>` : "";
+    const reward = done && battle.reward
+      ? battle.reward.chapter3Clear
+        ? `<div class="result-box is-ending"><strong>光のオーブが闇を打ち払い、2体のマジモンを救い出した！</strong></div>`
+        : `<div class="result-box${battle.reward.gameCleared ? " is-ending" : ""}"><strong>+${battle.reward.xp} XP</strong>　 · 　<strong>+${battle.reward.gold} G</strong><br>いっしょに強くなったね！${abilityReward}${newStory}</div>`
+      : "";
+    const teamStatus = battle.trainerTeam
+      ? `<p class="battle-team-count">${battle.opponent.name}の手持ち ${battle.trainerIndex + 1} / 3</p>`
+      : battle.chapter3Team ? `<p class="battle-team-count">闇落ちしたマジモン ${battle.chapter3Index + 1} / ${battle.chapter3Team.length} · 最初の仲間だけで戦う</p>` : "";
     const partyStatus = battle.party.map((member, index) => {
       const monster = monsterById(member.id);
       return `<span class="${index === battle.partyIndex ? "is-active" : ""} ${member.currentHp <= 0 ? "is-fainted" : ""}">${monster?.emoji || "❔"} ${escapeHtml(monster?.name || "マジモン")}</span>`;
     }).join("");
     const abilityStatus = unlockedCastleAbilities();
     const abilityLine = abilityStatus.length ? `<p class="battle-team-count">習得能力：${abilityStatus.map((ability) => `${ability.emoji} ${escapeHtml(ability.name)}`).join(" ・ ")}</p>` : "";
-    openDialog(`<p class="dialog-kicker">${battle.reward?.gameCleared ? "THE END · 魔王の城" : enemy.kind === "trainer" ? `⚔️ ${escapeHtml(enemy.title)}` : enemy.kind === "boss" ? "🏰 古城のボス" : "🌿 やせいのモンスター"}</p><h2 id="dialogTitle">${title}</h2>
+    openDialog(`<p class="dialog-kicker">${battle.reward?.chapter3Clear ? "THE END · 第3章" : battle.reward?.gameCleared ? "CHAPTER 2 · 魔王の城" : battle.chapter3Team ? "CHAPTER 3 · 闇落ちしたマジモン" : enemy.kind === "trainer" ? `⚔️ ${escapeHtml(enemy.title)}` : enemy.kind === "boss" ? "🏰 古城のボス" : "🌿 やせいのモンスター"}</p><h2 id="dialogTitle">${title}</h2>
       ${teamStatus}
       ${abilityLine}
       ${endingScreen}
-      <div class="battle-hero"><div class="battle-monster">${enemy.emoji}</div><div><h3>${escapeHtml(enemy.monster)} <small>Lv.${enemy.level}</small></h3><p>${escapeHtml(enemy.name || "やせいのモンスター")} · HP ${enemy.currentHp} / ${enemy.hp}</p><div class="battle-hp hp-track"><i style="width:${Math.max(0,enemy.currentHp/enemy.hp*100)}%;background:#e5a181"></i></div></div></div>
-      <div class="battle-hero"><div class="battle-monster">${playerCharacter()?.emoji || "❔"}</div><div><h3>${playerCharacter()?.name || "マジモン"} <small>Lv.${state.level}</small></h3><p>HP ${battle.playerHp} / ${maxPlayerHp()}</p><div class="battle-hp hp-track"><i style="width:${Math.max(0,battle.playerHp/maxPlayerHp()*100)}%"></i></div></div></div>
+      <div class="battle-hero"><div class="battle-monster">${enemy.emoji}</div><div><h3>${escapeHtml(enemy.monster)} <small>Lv.${enemy.level}</small></h3><p>${escapeHtml(enemy.name || "やせいのモンスター")} · ${enemy.type}タイプ · HP ${enemy.currentHp} / ${enemy.hp}</p><div class="battle-hp hp-track"><i style="width:${Math.max(0,enemy.currentHp/enemy.hp*100)}%;background:#e5a181"></i></div></div></div>
+      <div class="battle-hero"><div class="battle-monster">${player?.emoji || "❔"}</div><div><h3>${player?.name || "マジモン"} <small>Lv.${state.level}</small></h3><p>${player?.type || "草"}タイプ · HP ${battle.playerHp} / ${maxPlayerHp()}</p><div class="battle-hp hp-track"><i style="width:${Math.max(0,battle.playerHp/maxPlayerHp()*100)}%"></i></div></div></div>
+      <p class="battle-type-matchup">相性：${player?.type || "草"} → ${enemy.type || "草"} · ${matchupLabel}</p>
       <div class="battle-party-list">${partyStatus}</div>
+      ${!done ? `<p class="battle-special-status">特技 ${specialCount}/3 · ${specialCount >= 3 ? "このバトルの特技を使い切ったよ" : specialCount >= 2 ? `次は必殺技「${specialMove.name}」` : `3回目に必殺技「${specialMove.name}」：${specialMove.description}`}${battle.ongoingDamage ? ` · 苦み ${battle.ongoingDamage.turnsLeft}/5ターン` : ""}</p>` : ""}
       ${reward}<p class="battle-log" aria-live="polite">${escapeHtml(battle.log)}</p>${actions}`);
+  }
+  function advanceDefeatedOpponent(enemyActsAfterSwitch) {
+    if (battle.chapter3Team && battle.chapter3Index < battle.chapter3Team.length - 1) {
+      battle.chapter3Index++;
+      const nextOpponent = battle.chapter3Team[battle.chapter3Index];
+      battle.opponent = { ...nextOpponent, currentHp: nextOpponent.hp };
+      battle.ongoingDamage = null;
+      battle.log += ` ${nextOpponent.monster}が立ちはだかった！`;
+    } else if (battle.trainerTeam && battle.trainerIndex < battle.trainerTeam.length - 1) {
+      battle.trainerIndex++;
+      const nextOpponent = battle.trainerTeam[battle.trainerIndex];
+      battle.opponent = { ...nextOpponent, currentHp: nextOpponent.hp };
+      battle.ongoingDamage = null;
+      battle.log += ` ${nextOpponent.monster}が出てきた！`;
+    } else {
+      finishBattle("win");
+      return true;
+    }
+    battle.busy = false;
+    updateHud(); renderBattle();
+    if (enemyActsAfterSwitch) setTimeout(enemyTurn, 420);
+    return true;
   }
   function enemyTurn() {
     if (!battle || battle.result) return;
     const enemy = battle.opponent;
+    if (battle.ongoingDamage) {
+      const ongoing = battle.ongoingDamage;
+      battle.opponent.currentHp = Math.max(0, battle.opponent.currentHp - ongoing.damage);
+      battle.log += ` 苦みの継続ダメージ ${ongoing.damage}！`;
+      ongoing.turnsLeft--;
+      ongoing.damage *= 2;
+      if (ongoing.turnsLeft <= 0) battle.ongoingDamage = null;
+      if (battle.opponent.currentHp <= 0) {
+        advanceDefeatedOpponent(false);
+        return;
+      }
+    }
+    if (battle.guardNextAttack) {
+      battle.guardNextAttack = false;
+      battle.log += " 否の力が敵の攻撃を打ち消した！ダメージを受けない。";
+      battle.busy = false; updateHud(); save(); renderBattle();
+      return;
+    }
     const characterDefense = playerCharacter()?.defense || 0;
     const itemDefense = state.buff ? products[state.buff]?.defenseBonus || 0 : 0;
     const abilities = unlockedCastleAbilities();
     if (abilities.some((ability) => ability.id === "wind-step") && Math.random() < .2) {
-      battle.log = `風の身かわし！${playerCharacter()?.name || "マジモン"}は攻撃をよけた！`;
+      battle.log += ` 風の身かわし！${playerCharacter()?.name || "マジモン"}は攻撃をよけた！`;
       battle.busy = false; updateHud(); renderBattle();
       return;
     }
     const tideGuard = abilities.some((ability) => ability.id === "tide-guard") ? 3 : 0;
     const ironWall = abilities.some((ability) => ability.id === "iron-wall") ? 4 : 0;
-    const playerDamage = Math.max(1, enemy.attack - characterDefense - itemDefense - tideGuard - ironWall);
+    const incomingMultiplier = typeEffectiveness(enemy.type, playerCharacter()?.type);
+    const incomingAttack = Math.round(enemy.attack * incomingMultiplier);
+    const playerDamage = Math.max(1, incomingAttack - characterDefense - itemDefense - tideGuard - ironWall);
     battle.playerHp = Math.max(0, battle.playerHp - playerDamage);
     battle.party[battle.partyIndex].currentHp = battle.playerHp;
-    battle.log = `${enemy.monster}の反撃！${playerCharacter()?.name || "あなた"}は ${playerDamage} ダメージ。`;
+    battle.log += ` ${enemy.monster}の反撃！${playerCharacter()?.name || "あなた"}は ${playerDamage} ダメージ${incomingMultiplier > 1 ? "（タイプ相性ばつぐん）" : incomingMultiplier < 1 ? "（タイプ相性はいまひとつ）" : ""}。`;
     if (battle.playerHp <= 0) {
       const next = battle.party.findIndex((member, index) => index > battle.partyIndex && member.currentHp > 0);
       if (next >= 0) {
@@ -647,6 +773,10 @@
         battle.playerHp = battle.party[next].currentHp;
         battle.log += ` ${playerCharacter()?.name}に交代！`;
       } else {
+        if (battle.chapter3Team) {
+          finishBattle("lose");
+          return;
+        }
         state.gold = Math.max(0, state.gold - 5);
         battle.result = "lose";
         battle.log = "手持ちが全員たおれた…。町で準備して、また挑戦しよう！（5 Gを落とした）";
@@ -656,25 +786,68 @@
   }
   function attack(kind) {
     if (!battle || battle.busy || battle.result) return;
+    if (kind === "special" && battle.specialUses >= 3) {
+      showToast("このバトルで使える特技は3回までだよ。");
+      return;
+    }
     battle.busy = true;
     if (kind === "potion") {
       if (state.potions < 1 || battle.playerHp >= maxPlayerHp()) { battle.busy = false; return; }
       state.potions--; battle.playerHp = Math.min(maxPlayerHp(), battle.playerHp + 20);
       battle.log = `きずぐすりを使った！${playerCharacter()?.name || "あなた"}のHPが回復。`;
     } else {
-      const base = (playerCharacter()?.attack || 7) + state.level * 2;
+      if (battle.chapter3Team && !battle.lightOrbActive) {
+        battle.log = `${battle.opponent.monster}は闇のバリアに守られている！攻撃が通らない。光のオーブを使おう。`;
+        updateHud(); renderBattle(); setTimeout(enemyTurn, 420);
+        return;
+      }
+      const attacker = playerCharacter();
+      const defender = battle.opponent;
+      const isSpecial = kind === "special";
+      const isUltimate = isSpecial && battle.specialUses === 2;
+      if (isSpecial) battle.specialUses++;
+      const type = attacker?.type || "草";
+      const ultimateName = TYPE_LABELS[type] || TYPE_LABELS.草;
+      const base = (attacker?.attack || 7) + state.level * 2;
       const abilities = unlockedCastleAbilities();
-      const moonBoost = kind === "special" && abilities.some((ability) => ability.id === "moon-mirror") ? 1.25 : 1;
+      const moonBoost = isSpecial && abilities.some((ability) => ability.id === "moon-mirror") ? 1.25 : 1;
       const stormBoost = abilities.some((ability) => ability.id === "storm-surge") ? 1.15 : 1;
-      const power = Math.round((kind === "special" ? base * 1.55 : base) * moonBoost * stormBoost);
       const boost = state.buff ? products[state.buff]?.attackBonus || 0 : 0;
       const castleBonus = (abilities.some((ability) => ability.id === "flame-power") ? 4 : 0)
         + (abilities.some((ability) => ability.id === "abyss-strike") ? 6 : 0);
-      const damage = power + boost + castleBonus + Math.floor(Math.random() * 5);
-      battle.opponent.currentHp = Math.max(0, battle.opponent.currentHp - damage);
-      battle.log = `${kind === "special" ? `${playerCharacter()?.name || "マジモン"}のとくぎ！` : `${playerCharacter()?.name || "マジモン"}のこうげき！`} ${battle.opponent.monster}に ${damage} ダメージ！`;
+      const typeMultiplier = typeEffectiveness(type, defender.type);
+      let rawDamage;
+      let critical = false;
+      let hits = 1;
+      if (isUltimate && type === "水") {
+        rawDamage = base * 2;
+        critical = true;
+      } else if (isUltimate && type === "土") {
+        hits = 5;
+        rawDamage = base * .55 * hits;
+      } else if (isUltimate && type === "雷") {
+        hits = 3;
+        rawDamage = base * .7 * hits;
+        critical = true;
+      } else {
+        rawDamage = base * (isSpecial ? 1.55 : 1);
+      }
+      const criticalMultiplier = critical ? 1.5 : 1;
+      const damage = Math.max(1, Math.round((rawDamage * moonBoost * stormBoost * criticalMultiplier + boost + castleBonus + Math.floor(Math.random() * 5)) * typeMultiplier));
+      defender.currentHp = Math.max(0, defender.currentHp - damage);
+      const actionLabel = isUltimate ? `必殺技「${ultimateName}」` : isSpecial ? `${attacker?.name || "マジモン"}のとくぎ` : `${attacker?.name || "マジモン"}のこうげき`;
+      battle.log = `${actionLabel}！${isUltimate && type === "水" ? "相手は姿を見失った！" : ""}${defender.monster}に${damage}ダメージ${hits > 1 ? `（${hits}連打）` : ""}${critical ? "（確定急所）" : ""}${effectivenessText(typeMultiplier) ? ` ${effectivenessText(typeMultiplier)}` : ""}`;
+      if (isUltimate && type === "火") {
+        battle.guardNextAttack = true;
+        battle.log += " 次の敵の攻撃を必ず無効化する！";
+      }
+      if (isUltimate && type === "草") {
+        battle.ongoingDamage = { damage: 10, turnsLeft: 5 };
+        battle.log += " 苦みの継続ダメージが5ターン続く！";
+      }
+      if (isUltimate && type === "雷") battle.log += " 敵を引き寄せて連続攻撃！";
       const healing = (abilities.some((ability) => ability.id === "forest-heal") ? 4 : 0)
-        + (kind === "special" && abilities.some((ability) => ability.id === "eclipse-drain") ? 10 : 0);
+        + (isSpecial && abilities.some((ability) => ability.id === "eclipse-drain") ? 10 : 0);
       if (healing) {
         const healed = Math.min(healing, maxPlayerHp() - battle.playerHp);
         if (healed > 0) {
@@ -683,18 +856,21 @@
           battle.log += ` 能力の効果でHPが${healed}回復！`;
         }
       }
-      if (battle.opponent.currentHp <= 0) {
-        if (battle.trainerTeam && battle.trainerIndex < battle.trainerTeam.length - 1) {
-          battle.trainerIndex++;
-          const nextOpponent = battle.trainerTeam[battle.trainerIndex];
-          battle.opponent = { ...nextOpponent, currentHp: nextOpponent.hp };
-          battle.log += ` ${nextOpponent.monster}が出てきた！`;
-          battle.busy = false;
-          updateHud(); renderBattle(); setTimeout(enemyTurn, 420);
-        } else finishBattle("win");
+      if (defender.currentHp <= 0) {
+        battle.ongoingDamage = null;
+        advanceDefeatedOpponent(true);
         return;
       }
     }
+    updateHud(); renderBattle(); setTimeout(enemyTurn, 420);
+  }
+  function useLightOrb() {
+    if (!battle?.chapter3Team || battle.busy || battle.result || !state.lightOrbOwned || battle.lightOrbActive) return;
+    battle.busy = true;
+    battle.lightOrbActive = true;
+    state.lightOrbUsed = true;
+    battle.log = "光のオーブが輝き、闇のバリアを打ち破った！光の力は2体目にも届く。";
+    save();
     updateHud(); renderBattle(); setTimeout(enemyTurn, 420);
   }
   function throwCaptureBall() {
@@ -722,11 +898,26 @@
   function finishBattle(result) {
     if (!battle) return;
     battle.result = result; battle.busy = false;
+    if (battle.chapter3Team) {
+      if (result === "win") {
+        state.chapter3Cleared = true;
+        state.wins++;
+        battle.reward = { xp: 0, gold: 0, chapter3Clear: true };
+        battle.log = "光のオーブが闇を打ち払い、2体のマジモンを救い出した！";
+      } else if (result === "run") {
+        battle.log = "暗黒の門からいったん退いた。準備を整えて、また挑戦しよう。";
+      } else if (result === "lose") {
+        battle.log = "最初の仲間がたおれてしまった…。準備を整えて、また挑戦しよう。";
+      }
+      state.buff = null;
+      updateHud(); save(); renderBattle();
+      return;
+    }
     if (result === "win" || result === "caught") {
       const enemy = battle.opponent;
       const rewardSource = battle.trainerTeam ? battle.trainerTeam[0] : enemy;
       const firstBossClear = result === "win" && enemy.kind === "boss" && !activeCastleProgress().bossDefeated;
-      const gameCleared = result === "win" && enemy.kind === "boss" && activeCastleData().final === true;
+      const gameCleared = firstBossClear && activeCastleData().final === true;
       const abilityReward = firstBossClear
         ? activeCastleData().ability
         : null;
@@ -749,7 +940,8 @@
       if (battle.trainerTeam && !state.defeated.includes(battle.trainerTeam[0].id)) state.defeated.push(battle.trainerTeam[0].id);
       if (enemy.kind === "boss") {
         activeCastleProgress().bossDefeated = true;
-        if (battle.reward.castleClear && state.castle.active) leaveCastle(true);
+        activeCastleProgress().bossDefeatedThisVisit = true;
+        if (state.castle.active) leaveCastle(true);
       }
       if (enemy.kind === "wild") markPatchAway(enemy.id);
     } else if (result === "run") {
@@ -823,6 +1015,14 @@
       const distance = Math.hypot(state.x - MAGIC_GATE.x, state.y - MAGIC_GATE.y);
       if (distance < best) { nearest = { type: "gate", entity: MAGIC_GATE, distance }; best = distance; }
     }
+    if (state.gameCleared) {
+      const distance = Math.hypot(state.x - CHAPTER3_GATE.x, state.y - CHAPTER3_GATE.y);
+      if (distance < best) { nearest = { type: "chapter3Gate", entity: CHAPTER3_GATE, distance }; best = distance; }
+    }
+    if (state.gameCleared && !state.chapter3Cleared) {
+      const distance = Math.hypot(state.x - professor.x, state.y - professor.y);
+      if (distance < best) { nearest = { type: "professor", entity: professor, distance }; best = distance; }
+    }
     return nearest && nearest.distance < (nearest.type === "castle" ? 155 : 95) ? nearest : null;
   }
   function interact() {
@@ -833,12 +1033,51 @@
     if(!target){showToast("近くにはだれもいないみたい。草むらや町を探してみよう。");return;}
     if(target.type==="trainer")startBattle({...target.entity,kind:"trainer",team:trainerTeam(target.entity)});
     else if(target.type==="shop")openShop(target.entity);
+    else if(target.type==="professor")openProfessor();
     else if (target.type === "castle") openCastleEntrance(target.entity, target.index);
+    else if (target.type === "chapter3Gate") openChapter3Gate();
     else openMagicGate();
   }
   function openMagicGate() {
     if (!mainRealmUnlocked()) { showToast("5つの城をすべて攻略すると、魔法のゲートが開くよ。"); return; }
     openDialog(`<button class="dialog-close" type="button" aria-label="閉じる">×</button><p class="dialog-kicker">A NEW STORY BEGINS</p><h2 id="dialogTitle">魔法のゲート</h2><p class="dialog-copy">5つの城を攻略した力に反応して、ゲートが開いた！向こう側にはボスマジモン町と、新たな5つの城が待っている。</p><button class="primary-button full-button" type="button" data-realm-enter>🌌 ボスマジモン町へ進む</button>`);
+  }
+  function openChapter3Gate() {
+    if (state.chapter3Cleared) {
+      openDialog(`<button class="dialog-close" type="button" aria-label="閉じる">×</button><p class="dialog-kicker">THE WORLD IS AT PEACE</p><h2 id="dialogTitle">第3章ゲート</h2><p class="dialog-copy">光のオーブが闇を払い、世界に平和が戻った。最初の仲間とともに、すべての冒険をやり遂げたよ。</p><button class="secondary-button full-button" type="button" data-realm-enter>🌌 第2章の世界へ</button>`);
+      return;
+    }
+    if (!state.gameCleared) { showToast("第2章をクリアすると、第3章ゲートが現れるよ。"); return; }
+    const orbHint = state.lightOrbOwned
+      ? "光のオーブを使い、最初に選んだマジモンだけで闇落ちした2体に立ち向かおう。"
+      : "オーブがなければ敵にダメージは通らない。みどり町の博士から光のオーブを手に入れてから挑もう。";
+    openDialog(`<button class="dialog-close" type="button" aria-label="閉じる">×</button><p class="dialog-kicker">CHAPTER 3 · THE DARK GATE</p><h2 id="dialogTitle">第3章ゲート</h2><p class="dialog-copy">第2章を終えた力に反応して、門の奥に闇の気配が現れた。選ばれなかった2体のマジモンが最終形態となり、闇に落ちて待ち受けている……。${orbHint}</p><button class="primary-button full-button" type="button" data-chapter3-battle>🌑 暗黒の門へ進む</button><button class="secondary-button full-button" type="button" data-realm-enter>🌌 第2章の世界へ</button>`);
+  }
+  function openProfessor() {
+    if (!state.gameCleared || state.chapter3Cleared) return;
+    const orbStatus = state.lightOrbOwned
+      ? `<p class="dialog-copy">光のオーブは${state.lightOrbUsed ? "すでに使ったよ。オーブの光は最終戦のあいだ、2体の敵に届く。" : "手に入れたよ。暗黒の門で使えば、2体の敵の闇のバリアをまとめて打ち破れる。"} </p>`
+      : `<p class="dialog-copy">第2章をクリアした君に、闇を払う「光のオーブ」を渡そう。暗黒の門で使うと、選ばれなかった2体のバリアをまとめて破れるよ。必要なのは1個だけ。<br>所持金：${state.gold} G</p><button class="primary-button full-button" type="button" data-buy-light-orb ${state.gold < LIGHT_ORB_PRICE ? "disabled" : ""}>🔮 光のオーブを買う · ${LIGHT_ORB_PRICE} G</button>`;
+    openDialog(`<button class="dialog-close" type="button" aria-label="閉じる">×</button><p class="dialog-kicker">THE PROFESSOR · みどり町</p><h2 id="dialogTitle">博士からの贈りもの</h2><p class="dialog-copy">第2章クリアおめでとう。選ばれなかったマジモンたちが、闇に落ちて最終形態になってしまったようだ。</p>${orbStatus}`);
+  }
+  function buyLightOrb() {
+    if (!state.gameCleared || state.chapter3Cleared) { showToast("光のオーブはまだ手に入れられないよ。"); return; }
+    if (state.lightOrbOwned) { showToast("光のオーブはもう持っているよ。"); return; }
+    if (state.gold < LIGHT_ORB_PRICE) { showToast("光のオーブには10,000 G必要だよ。"); return; }
+    state.gold -= LIGHT_ORB_PRICE;
+    state.lightOrbOwned = true;
+    state.lightOrbUsed = false;
+    updateHud(); save(); openProfessor();
+    showToast("光のオーブを手に入れた！");
+  }
+  function startChapter3Battle() {
+    if (!state.gameCleared || state.chapter3Cleared) { showToast("暗黒の門は静かになっている。"); return; }
+    const team = chapter3BossTeam();
+    if (team.length !== characters.length - 1 || !state.characterId) {
+      showToast("最初のマジモンを確認できないため、最終戦を始められないよ。");
+      return;
+    }
+    startBattle(team[0], { chapter3Team: team, partyIds: [state.characterId] });
   }
   function enterBossRealm() {
     if (!mainRealmUnlocked()) { showToast("先に5つの城をすべて攻略しよう。"); return; }
@@ -884,12 +1123,13 @@
       return;
     }
     const status = castle.final
-      ? progress.bossDefeated ? "魔王のマジモンを撃破した！この城の攻略は完了しているよ。" : `10種類の仕掛けをすべて突破しよう。奥には${castle.boss.name} Lv.${castle.boss.level}が待ち受けている！撃破すると冒険者と手持ちがLv.100になるよ。`
-      : progress.bossDefeated ? `ボス撃破済み。能力「${castle.ability.name}」を獲得しているよ。もう一度探索することもできるよ。` : `第${index + 1}の城。仕掛け：「${castle.hint}」を解くと、ボス撃破で能力「${castle.ability.name}」を獲得できるよ。`;
+      ? progress.bossDefeated ? "魔王のマジモンを撃破済み。この城の攻略記録は残っているよ。再入場すると魔王が復活する。" : `10種類の仕掛けをすべて突破しよう。奥には${castle.boss.name} Lv.${castle.boss.level}が待ち受けている！撃破すると冒険者と手持ちがLv.100になるよ。`
+      : progress.bossDefeated ? `攻略済み。能力「${castle.ability.name}」は維持されるよ。再入場するとボスが復活する。` : `第${index + 1}の城。仕掛け：「${castle.hint}」を解くと、ボス撃破で能力「${castle.ability.name}」を獲得できるよ。`;
     openDialog(`<button class="dialog-close" type="button" aria-label="閉じる">×</button><p class="dialog-kicker">CASTLE ${index + 1} / ${CASTLES.length}</p><h2 id="dialogTitle">${castle.name}</h2><p class="dialog-copy">${status}<br>矢印キーで歩き、仕掛けや扉の近くで E を押してね。</p><button class="primary-button full-button" type="button" data-castle-enter="${index}">🏰 城に入る</button>`);
   }
   function enterCastle(index) {
     if (index > 0 && !state.castles[index - 1].bossDefeated) { showToast("前の城のボスを倒してから進もう。"); return; }
+    state.castles[index].bossDefeatedThisVisit = false;
     state.castle.active = true;
     state.castle.castleId = index;
     state.castle.room = 0;
@@ -901,6 +1141,7 @@
     save();
   }
   function leaveCastle(suppressToast = false) {
+    state.castles[state.castle.castleId].bossDefeatedThisVisit = false;
     state.castle.active = false;
     state.castle.room = 0;
     state.castle.playerX = 105;
@@ -1010,12 +1251,12 @@
       }
       return;
     }
-    if (room === 3 && !progress.bossDefeated && Math.hypot(playerX - 700, playerY - 300) < 160) {
+    if (room === 3 && !progress.bossDefeatedThisVisit && Math.hypot(playerX - 700, playerY - 300) < 160) {
       startBattle({ ...castle.boss });
       save();
       return;
     }
-    if (room === 3 && progress.bossDefeated) showToast("この城のボスはもういないよ。");
+    if (room === 3 && progress.bossDefeatedThisVisit) showToast("この城のボスはもういないよ。");
     else showToast("近くに調べられるものがないよ。");
   }
   document.getElementById("trainButton").addEventListener("click",trainPlayer);
@@ -1036,6 +1277,10 @@
     }
     const enterRealmButton=event.target.closest("[data-realm-enter]");
     if(enterRealmButton){enterBossRealm();return;}
+    const chapter3Button=event.target.closest("[data-chapter3-battle]");
+    if(chapter3Button){closeDialog();startChapter3Battle();return;}
+    const buyLightOrbButton=event.target.closest("[data-buy-light-orb]");
+    if(buyLightOrbButton){buyLightOrb();return;}
     const enterCastleButton=event.target.closest("[data-castle-enter]");
     if(enterCastleButton){enterCastle(Number(enterCastleButton.dataset.castleEnter));return;}
     const partyButton=event.target.closest("[data-party-id]");
@@ -1047,6 +1292,7 @@
     if(action.dataset.battle==="finish")finishBattleAndClose();
     else if(action.dataset.battle==="run")finishBattle("run");
     else if(action.dataset.battle==="capture")throwCaptureBall();
+    else if(action.dataset.battle==="light-orb")useLightOrb();
     else attack(action.dataset.battle);
   });
   dialogLayer.addEventListener("keydown",(event)=>{if(event.key==="Escape"&&!battle)closeDialog();});
@@ -1180,20 +1426,27 @@
     towns.forEach(drawTown);
     CASTLES.slice(0, MAIN_CASTLE_COUNT).forEach(drawCastle);
     if (mainRealmUnlocked()) drawMagicGate();
+    if (state.gameCleared) drawChapter3Gate();
     patches.forEach((patch) => drawPatch(patch, time));
     starterGrassZones().forEach((patch) => drawPatch(patch, time));
     trainers.forEach(drawTrainer);
+    if (state.gameCleared && !state.chapter3Cleared) {
+      const professorPoint = projectPoint(professor.x, professor.y);
+      if (professorPoint && professorPoint.y >= camera.horizon && professorPoint.y <= camera.viewportHeight + 60 && professorPoint.scale >= .08) {
+        drawPerson(professorPoint, professor.color, professor.name, false);
+      }
+    }
     drawPlayer(time);
     drawPartner(time);
 
     const near = nearestInteraction();
     const inGrass = grassPatchAt();
     document.getElementById("nearbyHint").textContent = near
-      ? `${near.type === "shop" ? "🏠" : near.type === "castle" ? "🏰" : near.type === "gate" ? "🌀" : "✦"} ${near.type === "shop" ? `${near.entity.name} · Eでお店` : near.type === "castle" ? `${near.entity.name} · Eで入る` : near.type === "gate" ? "魔法のゲート · Eで入る" : `${near.entity.name} · Eでバトル`}`
+      ? `${near.type === "shop" ? "🏠" : near.type === "castle" ? "🏰" : near.type === "gate" ? "🌀" : near.type === "chapter3Gate" ? state.chapter3Cleared ? "✨" : "🌑" : near.type === "professor" ? "🧑‍🔬" : "✦"} ${near.type === "shop" ? `${near.entity.name} · Eでお店` : near.type === "castle" ? `${near.entity.name} · Eで入る` : near.type === "gate" ? "第2章ゲート · Eで入る" : near.type === "chapter3Gate" ? `${state.chapter3Cleared ? "第3章ゲート" : "暗黒の門"} · Eで進む` : near.type === "professor" ? "博士 · Eで話す" : `${near.entity.name} · Eでバトル`}`
       : inGrass ? "🌿 草むらに入るとマジモンがあらわれるよ" : "";
     const town = townAt();
     document.getElementById("locationName").textContent = town ? town.name : "ひだまり地方";
-    document.getElementById("locationHint").textContent = near?.type === "castle" ? `Eで${near.entity.name}に入る` : near?.type === "gate" ? "Eで新しい世界へ" : town ? `${town.shop}があるよ` : inGrass ? "入るとすぐマジモンがあらわれるよ" : "草むらを探してみよう";
+    document.getElementById("locationHint").textContent = near?.type === "castle" ? `Eで${near.entity.name}に入る` : near?.type === "chapter3Gate" ? "Eで第3章へ進む" : near?.type === "gate" ? "Eで第2章へ進む" : town ? `${town.shop}があるよ` : inGrass ? "入るとすぐマジモンがあらわれるよ" : "草むらを探してみよう";
     document.getElementById("mapPlayerLegend").textContent = "🧑 トレーナー";
     drawMiniMap();
   }
@@ -1245,6 +1498,9 @@
     });
     if (mainRealmUnlocked()) {
       miniMapCtx.fillText("🌀", MAGIC_GATE.x / WORLD.width * width, MAGIC_GATE.y / WORLD.height * height + 4);
+    }
+    if (state.gameCleared) {
+      miniMapCtx.fillText(state.chapter3Cleared ? "✨" : "🌑", CHAPTER3_GATE.x / WORLD.width * width, CHAPTER3_GATE.y / WORLD.height * height + 4);
     }
     const playerX = state.x / WORLD.width * width, playerY = state.y / WORLD.height * height;
     miniMapCtx.fillStyle = "rgba(255,255,255,.9)";
@@ -1395,20 +1651,26 @@
     ctx.font = `bold ${Math.max(7, 9 * s)}px sans-serif`;
     ctx.fillText(defeated ? "攻略済み" : `第${index + 1}の城`, x, y - 171 * s);
   }
-  function drawMagicGate() {
-    const point = projectPoint(MAGIC_GATE.x, MAGIC_GATE.y);
+  function drawGate(location, label, icon, dark) {
+    const point = projectPoint(location.x, location.y);
     if (!point || point.y < camera.horizon - 100 || point.y > camera.viewportHeight + 150 || point.scale < .08) return;
     const s = Math.min(point.scale, 1.15), { x, y } = point;
-    ctx.fillStyle = "rgba(35,25,70,.36)";
+    ctx.fillStyle = dark ? "rgba(50,18,57,.48)" : "rgba(35,25,70,.36)";
     ctx.beginPath(); ctx.ellipse(x, y, 65 * s, 20 * s, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "rgba(111,82,196,.38)";
+    ctx.fillStyle = dark ? "rgba(111,42,106,.48)" : "rgba(111,82,196,.38)";
     ctx.beginPath(); ctx.ellipse(x, y - 54 * s, 37 * s, 57 * s, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#d5b9ff"; ctx.lineWidth = Math.max(2, 6 * s);
+    ctx.strokeStyle = dark ? "#ed9dd6" : "#d5b9ff"; ctx.lineWidth = Math.max(2, 6 * s);
     ctx.beginPath(); ctx.ellipse(x, y - 54 * s, 37 * s, 57 * s, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.textAlign = "center"; ctx.font = `${Math.max(28, 48 * s)}px sans-serif`;
-    ctx.fillText("🌀", x, y - 39 * s);
+    ctx.fillText(icon, x, y - 39 * s);
     ctx.fillStyle = "#fff8ff"; ctx.font = `bold ${Math.max(9, 13 * s)}px sans-serif`;
-    ctx.fillText("魔法のゲート", x, y - 125 * s);
+    ctx.fillText(label, x, y - 125 * s);
+  }
+  function drawMagicGate() {
+    drawGate(MAGIC_GATE, "第2章ゲート", "🌀", false);
+  }
+  function drawChapter3Gate() {
+    drawGate(CHAPTER3_GATE, state.chapter3Cleared ? "第3章ゲート" : "暗黒の門", state.chapter3Cleared ? "✨" : "🌑", !state.chapter3Cleared);
   }
   function drawBossRealm(time) {
     const width = canvas.clientWidth, height = canvas.clientHeight;
@@ -1564,7 +1826,7 @@
     const firstRoomHint = castle.final
       ? progress.solved ? "10種類の仕掛けを突破した！魔王の間へ進もう" : `仕掛け ${progress.finalStep + 1} / ${FINAL_GIMMICKS.length} · ${finalGimmick.hint}`
       : castle.hint;
-    const hints = [firstRoomHint, "静かな回廊を進もう。出口は右側だよ", "守護者の回廊を進もう。出口は右側だよ", progress.bossDefeated ? "ボスを撃破した！左の扉から戻ろう" : `${castle.boss.name}に近づいて E で勝負`];
+    const hints = [firstRoomHint, "静かな回廊を進もう。出口は右側だよ", "守護者の回廊を進もう。出口は右側だよ", progress.bossDefeatedThisVisit ? "ボスを撃破した！左の扉から戻ろう" : `${castle.boss.name}に近づいて E で勝負`];
     ctx.textAlign = "left";
     ctx.fillText(hints[room], 78 * sx, 71 * sy);
     if (room === 0 && sequenceMechanics.includes(mechanic)) {
@@ -1658,7 +1920,7 @@
       });
       ctx.fillStyle = room === 1 ? "rgba(217,197,143,.2)" : "rgba(145,186,208,.2)";
       ctx.fillRect(190 * sx, 250 * sy, 520 * sx, 100 * sy);
-    } else if (room === 3 && !progress.bossDefeated) {
+    } else if (room === 3 && !progress.bossDefeatedThisVisit) {
       ctx.fillStyle = "rgba(35,30,27,.45)";
       ctx.beginPath(); ctx.ellipse(700 * sx, 313 * sy, 54 * sx, 17 * sy, 0, 0, Math.PI * 2); ctx.fill();
       ctx.font = `${Math.max(43, 74 * Math.min(sx, sy))}px sans-serif`;
@@ -1682,7 +1944,7 @@
     const puzzlePositions = [250, 450, 650];
     const nearPuzzle = room === 0 && (sequenceMechanics.includes(mechanic) || mechanic === "levers" || mechanic === "torches" || mechanic === "mirrors" || mechanic === "constellation") && puzzlePositions.some((x) => Math.hypot(state.castle.playerX - x, state.castle.playerY - 260) < 125);
     const nearBoulder = room === 0 && mechanic === "boulder" && Math.hypot(state.castle.playerX - (350 + progress.boulderSteps * 70), state.castle.playerY - 300) < 130;
-    const roomHint = room === 3 && Math.hypot(state.castle.playerX - 700, state.castle.playerY - 300) < 160 && !progress.bossDefeated
+    const roomHint = room === 3 && Math.hypot(state.castle.playerX - 700, state.castle.playerY - 300) < 160 && !progress.bossDefeatedThisVisit
       ? `⚔ ${castle.boss.name} · Eでバトル`
       : nearPuzzle ? mechanic === "runes" ? "✦ Eで紋章を調べる" : mechanic === "bells" ? "🔔 Eで鐘を鳴らす" : mechanic === "levers" ? "⚙ Eでレバーを切り替える" : mechanic === "torches" ? "🔥 Eでたいまつを切り替える" : mechanic === "constellation" ? "💎 Eで水晶の向きを変える" : mechanic === "mirrors" ? "🪞 Eで鏡を回す" : "✦ Eで仕掛けを調べる"
         : nearBoulder ? "🪨 Eで岩を押す"
@@ -1693,7 +1955,7 @@
           : "仕掛けの近くで E を押して調べる";
     document.getElementById("nearbyHint").textContent = roomHint;
     document.getElementById("locationName").textContent = `${castle.name} · ${DUNGEON.roomNames[room]}`;
-    document.getElementById("locationHint").textContent = room === 3 && progress.bossDefeated ? "ボスを撃破！左の扉から戻ろう" : `部屋 ${room + 1} / 4 · Eで調べる`;
+    document.getElementById("locationHint").textContent = room === 3 && progress.bossDefeatedThisVisit ? "ボスを撃破！左の扉から戻ろう" : `部屋 ${room + 1} / 4 · Eで調べる`;
     document.querySelector(".world-label").textContent = "CASTLE DUNGEON";
     document.querySelector(".minimap-wrap > span").textContent = "CASTLE MAP";
     document.getElementById("mapPlayerLegend").textContent = "🧑 トレーナー";
