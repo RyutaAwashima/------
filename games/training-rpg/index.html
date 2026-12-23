@@ -7,6 +7,8 @@
   <title>モンスター育成記 | 旅するなかまたち</title>
   <link rel="stylesheet" href="style.css" />
   <script src="save-storage.js" defer></script>
+  <script src="assets/asset-loader.js" defer></script>
+  <script src="assets/audio-manager.js" defer></script>
   <script src="game-launcher.js" defer></script>
 </head>
 <body>
@@ -24,7 +26,10 @@
     <header class="topbar">
       <a class="back-link" href="../../index.html">← ゲームポータル</a>
       <div class="brand"><span class="brand-icon">✿</span><span>旅するなかまたち</span></div>
-      <button class="quiet-button game-menu-button" id="gameMenuButton" type="button">☰ メニュー</button>
+      <div class="top-actions">
+        <button class="quiet-button sound-toggle" id="soundToggle" type="button" aria-label="効果音を切り替える">🔊 サウンド</button>
+        <button class="quiet-button game-menu-button" id="gameMenuButton" type="button">☰ メニュー</button>
+      </div>
       <div class="top-stats"><span class="gold-pill">🪙 <strong id="goldValue">80</strong> G</span><span class="level-pill">冒険者 Lv.<strong id="levelValue">1</strong></span></div>
     </header>
     <section class="intro-row">

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "audio": {
+    "confirm": "audio/confirm.mp3",
+    "confirmAlt": "audio/confirm-alt.mp3",
+    "cursor": "audio/cursor.mp3",
+    "menu": "audio/menu.mp3",
+    "dialog": "audio/dialog.mp3",
+    "recover": "audio/recover.mp3",
+    "beep": "audio/beep.mp3",
+    "warning": "audio/warning.mp3",
+    "cancel": "audio/cancel.mp3",
+    "success": "audio/success.mp3"
+  },
+  "assets": {
+    "monster:goro": { "src": "monsters/goro.png", "alt": "ゴロー" },
+    "monster:goro-lv10": { "src": "monsters/gorowl.png", "alt": "ゴロウル" },
+    "monster:goro-lv30": { "src": "monsters/gorogard.png", "alt": "ゴロガード" },
+    "monster:waniru": { "src": "monsters/waniru.png", "alt": "ワニール" },
+    "monster:waniru-lv10": { "src": "monsters/wanizaul.png", "alt": "ワニザウル" },
+    "monster:waniru-lv30": { "src": "monsters/waniking.png", "alt": "ワニキング" },
+    "monster:kametaro": { "src": "monsters/kametaro.png", "alt": "カメタロウ" },
+    "monster:kametaro-lv10": { "src": "monsters/kamegame.png", "alt": "カメガメ" },
+    "monster:kametaro-lv30": { "src": "monsters/kamedaio.png", "alt": "カメダイオ" }
+  }
+}

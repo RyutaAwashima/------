@@ -75,18 +75,25 @@
   function effectivenessText(multiplier) {
     return multiplier > 1 ? "タイプ相性ばつぐん！" : multiplier < 1 ? "タイプ相性はいまひとつ…" : "";
   }
+  function assetIcon(id, fallbackEmoji, className = "", label = "") {
+    return window.TrainingRpgAssets?.assetIcon(id, fallbackEmoji, className, label)
+      || `<span class="asset-icon ${className}"${label ? ` aria-label="${escapeHtml(label)}"` : ""}><span aria-hidden="true">${escapeHtml(fallbackEmoji)}</span></span>`;
+  }
+  function hydrateAssetIcons(root = document) {
+    window.TrainingRpgAssets?.hydrate(root);
+  }
   const characters = [
-    { id: "goro", name: "ゴロー", emoji: "🐕", type: "火", role: "たいりょく自慢", description: "元気いっぱいの犬。体力が高く、長く戦える。", hp: 50, attack: 10, defense: 5, color: "#fff0d9", evolutions: [
-      { level: 10, name: "ゴロウル", emoji: "🐺", role: "たくましいオオカミ", hp: 85, attack: 16, defense: 12, color: "#e9e4d7" },
-      { level: 30, name: "ゴロガード", emoji: "🦁", role: "百獣の守り手", hp: 130, attack: 25, defense: 20, color: "#f5e4ad" }
+    { id: "goro", name: "ゴロー", assetId: "monster:goro", emoji: "🐕", type: "火", role: "たいりょく自慢", description: "元気いっぱいの犬。体力が高く、長く戦える。", hp: 50, attack: 10, defense: 5, color: "#fff0d9", evolutions: [
+      { level: 10, name: "ゴロウル", assetId: "monster:goro-lv10", emoji: "🐺", role: "たくましいオオカミ", hp: 85, attack: 16, defense: 12, color: "#e9e4d7" },
+      { level: 30, name: "ゴロガード", assetId: "monster:goro-lv30", emoji: "🦁", role: "百獣の守り手", hp: 130, attack: 25, defense: 20, color: "#f5e4ad" }
     ] },
-    { id: "waniru", name: "ワニール", emoji: "🐊", type: "水", role: "こうげき自慢", description: "力持ちのワニ。攻撃力が高く、大ダメージ。", hp: 10, attack: 20, defense: 5, color: "#e5f1d9", evolutions: [
-      { level: 10, name: "ワニザウル", emoji: "🐲", role: "きょうりゅうの大アゴ", hp: 55, attack: 34, defense: 12, color: "#d8ebcf" },
-      { level: 30, name: "ワニキング", emoji: "🐉", role: "水辺の王者", hp: 95, attack: 50, defense: 22, color: "#c5e1c4" }
+    { id: "waniru", name: "ワニール", assetId: "monster:waniru", emoji: "🐊", type: "水", role: "こうげき自慢", description: "力持ちのワニ。攻撃力が高く、大ダメージ。", hp: 10, attack: 20, defense: 5, color: "#e5f1d9", evolutions: [
+      { level: 10, name: "ワニザウル", assetId: "monster:waniru-lv10", emoji: "🐲", role: "きょうりゅうの大アゴ", hp: 55, attack: 34, defense: 12, color: "#d8ebcf" },
+      { level: 30, name: "ワニキング", assetId: "monster:waniru-lv30", emoji: "🐉", role: "水辺の王者", hp: 95, attack: 50, defense: 22, color: "#c5e1c4" }
     ] },
-    { id: "kametaro", name: "カメタロウ", emoji: "🐢", type: "草", role: "ぼうぎょ自慢", description: "がんじょうな亀。防御力が高く、ダメージを抑える。", hp: 23, attack: 10, defense: 20, color: "#e2f0e2", evolutions: [
-      { level: 10, name: "カメガメ", emoji: "🐢", role: "大地の甲羅", hp: 60, attack: 16, defense: 38, color: "#d7ebd8" },
-      { level: 30, name: "カメダイオ", emoji: "🐉", role: "不落の守護竜", hp: 105, attack: 26, defense: 58, color: "#c5e4d0" }
+    { id: "kametaro", name: "カメタロウ", assetId: "monster:kametaro", emoji: "🐢", type: "草", role: "ぼうぎょ自慢", description: "がんじょうな亀。防御力が高く、ダメージを抑える。", hp: 23, attack: 10, defense: 20, color: "#e2f0e2", evolutions: [
+      { level: 10, name: "カメガメ", assetId: "monster:kametaro-lv10", emoji: "🐢", role: "大地の甲羅", hp: 60, attack: 16, defense: 38, color: "#d7ebd8" },
+      { level: 30, name: "カメダイオ", assetId: "monster:kametaro-lv30", emoji: "🐉", role: "不落の守護竜", hp: 105, attack: 26, defense: 58, color: "#c5e4d0" }
     ] }
   ];
   const professor = { name: "博士", x: 510, y: 450, color: "#87a2b9" };
@@ -391,6 +398,7 @@
     toastTimer = setTimeout(() => toast.classList.remove("visible"), 2600);
   }
   function showCastleCelebration(castleName) {
+    window.TrainingRpgAudio?.play("success");
     castleVictoryTitle.textContent = `${castleName}制覇！！`;
     castleVictoryOverlay.hidden = false;
     castleVictoryOverlay.classList.remove("is-active");
@@ -405,8 +413,10 @@
     dialogCard.innerHTML = content;
     dialogLayer.hidden = false;
     dialogCard.querySelector(".dialog-close")?.focus();
+    if (!battle) window.TrainingRpgAudio?.play("dialog");
   }
   function closeDialog() {
+    window.TrainingRpgAudio?.play("cancel");
     dialogLayer.hidden = true;
     dialogCard.innerHTML = "";
   }
@@ -415,7 +425,10 @@
       showToast("冒険中のイベントが終わってからメニューを開いてね。");
       return;
     }
-    openDialog(`<button class="dialog-close" type="button" aria-label="閉じる">×</button><p class="dialog-kicker">ADVENTURE MENU</p><h2 id="dialogTitle">ゲームメニュー</h2><p class="dialog-copy">冒険の進み具合を保存できます。</p><div class="shop-list"><button class="primary-button full-button" type="button" data-save-now>セーブする</button><button class="secondary-button full-button" type="button" data-return-title>タイトルへ戻る</button></div>`);
+    openDialog(`<button class="dialog-close" type="button" aria-label="閉じる">×</button><p class="dialog-kicker">ADVENTURE MENU</p><h2 id="dialogTitle">ゲームメニュー</h2><p class="dialog-copy">冒険の進み具合を保存できます。</p><div class="shop-list"><button class="primary-button full-button" type="button" data-save-now>セーブする</button><button class="secondary-button full-button" type="button" data-open-credits>クレジット・利用規約</button><button class="secondary-button full-button" type="button" data-return-title>タイトルへ戻る</button></div>`);
+  }
+  function openCredits() {
+    openDialog(`<button class="dialog-close" type="button" aria-label="閉じる">×</button><p class="dialog-kicker">CREDITS & TERMS</p><h2 id="dialogTitle">クレジット・利用規約</h2><div class="credit-list"><section><h3>効果音素材</h3><p>効果音ラボ</p><ul><li>決定ボタンを押す22・51：confirm.mp3 / confirm-alt.mp3</li><li>カーソル移動2：cursor.mp3</li><li>メニューを開く1：menu.mp3</li><li>説明ウインドウが開く：dialog.mp3</li><li>ゲージ回復1：recover.mp3</li><li>ビープ音5：beep.mp3</li><li>警告音2：warning.mp3</li><li>キャンセル5：cancel.mp3</li><li>成功音：success.mp3</li></ul></section><a class="secondary-button full-button" href="../../TERMS_OF_SERVICE.txt" target="_blank" rel="noopener">保存された利用規約を読む</a></div>`);
   }
   function updateHud() {
     const character = playerCharacter();
@@ -445,7 +458,10 @@
     else if (nextCastleIndex >= MAIN_CASTLE_COUNT && !state.realm.active) questText = "魔法のゲートからボスマジモン町へ！";
     else questText = `${CASTLES[nextCastleIndex].name}のボスに挑戦しよう`;
     document.getElementById("questText").textContent = questText;
-    document.getElementById("magimonPortrait").textContent = character?.emoji || "❔";
+    const magimonPortrait = document.getElementById("magimonPortrait");
+    magimonPortrait.innerHTML = assetIcon(character?.assetId, character?.emoji || "❔", "buddy-portrait", character?.name || "マジモン");
+    magimonPortrait.classList.add("asset-icon-ready");
+    hydrateAssetIcons(magimonPortrait);
     document.getElementById("magimonPortrait").style.background = character?.color || "#f0f3ed";
     document.getElementById("playerName").textContent = character?.name || "マジモン未選択";
     document.getElementById("playerStats").textContent = character ? `タイプ ${character.type} · 攻 ${character.attack} · 防 ${character.defense}` : "最初にキャラクターを選ぼう";
@@ -460,17 +476,19 @@
   function renderCharacterChoices() {
     characterChoices.innerHTML = characters.map((character) => `
       <button class="character-choice" type="button" data-character="${character.id}">
-        <span class="choice-portrait" style="background:${character.color}">${character.emoji}</span>
+        ${assetIcon(character.assetId, character.emoji, "choice-portrait", character.name)}
         <span class="choice-name">${character.name}</span>
         <span class="choice-role">${character.type}タイプ · ${character.role}</span>
         <span class="choice-description">${character.description}</span>
         <span class="choice-stats"><span>❤️ HP <strong>${character.hp}</strong></span><span>⚔️ 攻 <strong>${character.attack}</strong></span><span>🛡️ 防 <strong>${character.defense}</strong></span></span>
         <span class="choice-start">このキャラクターで冒険！</span>
       </button>`).join("");
+    hydrateAssetIcons(characterChoices);
   }
   characterChoices.addEventListener("click", (event) => {
     const button = event.target.closest("[data-character]");
     if (!button) return;
+    window.TrainingRpgAudio?.play("confirm");
     state.characterId = button.dataset.character;
     state.party = [state.characterId];
     keys.clear();
@@ -480,6 +498,7 @@
   });
   function openPartyMenu() {
     if (battle) { showToast("戦闘中は手持ちを交換できないよ。"); return; }
+    window.TrainingRpgAudio?.play("menu");
     const owned = [...new Set([state.characterId, ...state.capturedMonsters].filter(Boolean))];
     const choices = owned.map((id) => {
       const monster = monsterById(id);
@@ -489,9 +508,10 @@
         ? index === 0 ? "先頭のマジモン" : "手持ちから外す"
         : state.party.length < 3 ? "手持ちに加える" : "手持ちがいっぱい";
       const disabled = index < 0 && state.party.length >= 3;
-      return `<article class="party-choice ${index >= 0 ? "is-selected" : ""}"><span class="dex-emoji" style="background:${monster.color || "#eef2e8"}">${monster.emoji}</span><span class="dex-info"><strong>${escapeHtml(monster.name)}</strong><small>Lv.${monster.level} · HP ${monster.hp} · 攻 ${monster.attack}</small></span><button class="buy-button" type="button" data-party-id="${id}" ${disabled ? "disabled" : ""}>${action}</button></article>`;
+      return `<article class="party-choice ${index >= 0 ? "is-selected" : ""}">${assetIcon(monster.assetId, monster.emoji, "dex-emoji", monster.name)}<span class="dex-info"><strong>${escapeHtml(monster.name)}</strong><small>Lv.${monster.level} · HP ${monster.hp} · 攻 ${monster.attack}</small></span><button class="buy-button" type="button" data-party-id="${id}" ${disabled ? "disabled" : ""}>${action}</button></article>`;
     }).join("");
     openDialog(`<button class="dialog-close" type="button" aria-label="閉じる">×</button><p class="dialog-kicker">YOUR MAGIMON PARTY</p><h2 id="dialogTitle">手持ちマジモン (${state.party.length}/3)</h2><p class="dialog-copy">最初のマジモン、またはゲットしたマジモンを3匹まで選べるよ。先頭のマジモンがフィールドを一緒に歩くよ。</p><div class="shop-list">${choices}</div>`);
+    hydrateAssetIcons(dialogCard);
   }
   function togglePartyMember(id) {
     if (battle) { showToast("戦闘中は手持ちを交換できないよ。"); return; }
@@ -527,6 +547,7 @@
     state.xp -= threshold();
     state.level++;
     if (state.level >= MAX_LEVEL) state.xp = 0;
+    window.TrainingRpgAudio?.play("recover");
     updateHud(); save();
     announceLevelChange(previousLevel);
   }
@@ -554,6 +575,7 @@
   }
   function townAt(x = state.x, y = state.y) { return towns.find((town) => Math.hypot(town.x - x, town.y - y) < 160); }
   function openMonsterDex() {
+    window.TrainingRpgAudio?.play("menu");
     const starterEntries = characters.map((character) => {
       const current = character.id === state.characterId;
       const caught = state.capturedMonsters.includes(character.id);
@@ -561,7 +583,7 @@
       const form = current ? playerCharacter() : character;
       const stage = current ? character.evolutions.filter((evolution) => state.level >= evolution.level).length + 1 : 1;
       const evolutionPath = [character.name, ...character.evolutions.map((evolution) => `${evolution.name} (Lv.${evolution.level})`)].map(escapeHtml).join(" → ");
-      return `<article class="dex-entry ${current || caught ? "is-caught" : unlocked ? "is-seen" : "is-unknown"}"><span class="dex-emoji" style="background:${unlocked ? form.color : "#edf0e9"}">${unlocked ? form.emoji : "❔"}</span><span class="dex-info"><strong>${unlocked ? escapeHtml(form.name) : "？？？"}</strong><small>${unlocked ? `${form.type}タイプ · HP ${form.hp} · 攻 ${form.attack} · 防 ${form.defense}` : "第1章クリア後、対応する城の近くに出現"}</small>${unlocked ? `<small class="dex-evolution-path">${evolutionPath}</small>` : ""}</span><span class="dex-status">${current ? `冒険中 · ${stage}段階` : caught ? "GET!" : unlocked ? "草むらで探そう" : "未解放"}</span></article>`;
+      return `<article class="dex-entry ${current || caught ? "is-caught" : unlocked ? "is-seen" : "is-unknown"}"><span style="background:${unlocked ? form.color : "#edf0e9"}">${unlocked ? assetIcon(form.assetId, form.emoji, "dex-emoji", form.name) : `<span class="dex-emoji">❔</span>`}</span><span class="dex-info"><strong>${unlocked ? escapeHtml(form.name) : "？？？"}</strong><small>${unlocked ? `${form.type}タイプ · HP ${form.hp} · 攻 ${form.attack} · 防 ${form.defense}` : "第1章クリア後、対応する城の近くに出現"}</small>${unlocked ? `<small class="dex-evolution-path">${evolutionPath}</small>` : ""}</span><span class="dex-status">${current ? `冒険中 · ${stage}段階` : caught ? "GET!" : unlocked ? "草むらで探そう" : "未解放"}</span></article>`;
     });
     const wildEntries = patches.map((patch) => {
       const caught = state.capturedMonsters.includes(patch.id);
@@ -582,6 +604,7 @@
     const registeredCount = new Set([state.characterId, ...state.capturedMonsters].filter(Boolean)).size + state.castles.filter((castle) => castle.bossDefeated).length;
     const totalCount = characters.length + patches.length + CASTLES.length;
     openDialog(`<button class="dialog-close" type="button" aria-label="閉じる">×</button><p class="dialog-kicker">YOUR MONSTER COLLECTION</p><h2 id="dialogTitle">マジモン図鑑</h2><p class="dialog-copy">最初に選んだ1匹と野生マジモン、10の城のボス、最後の城の魔王を登録。第1章の城をすべて攻略すると、残りの2匹がそれぞれの城の近くに現れるよ。図鑑登録数：${registeredCount} / ${totalCount}</p><div class="dex-list">${entries}</div>`);
+    hydrateAssetIcons(dialogCard);
   }
   function openShop(town) {
     const items = town.items.map((id) => {
@@ -603,12 +626,14 @@
     else if (id === "captureBall") state.captureBalls++;
     else if (id === "experience") addExperience(20);
     else state.stock[id] = (state.stock[id] || 0) + 1;
+    window.TrainingRpgAudio?.play(id === "potion" ? "recover" : "confirm");
     updateHud(); save();
     openShop(town);
     showToast(`${item.name}を買ったよ！`);
   }
   function startBattle(opponent, options = {}) {
     if (battle || encounterAnimation || !dialogLayer.hidden) return;
+    window.TrainingRpgAudio?.play("dialog");
     if (opponent.kind === "trainer" && state.defeated.includes(opponent.id)) return;
     if (opponent.kind === "wild" && state.patchReady[opponent.id] === false) { showToast("草むらは静かだね。少し歩くと、また出会えそう。"); return; }
     if (opponent.kind === "boss" && !state.seenMonsters.includes(opponent.id)) state.seenMonsters.push(opponent.id);
@@ -700,12 +725,13 @@
       ${teamStatus}
       ${abilityLine}
       ${endingScreen}
-      <div class="battle-hero"><div class="battle-monster">${enemy.emoji}</div><div><h3>${escapeHtml(enemy.monster)} <small>Lv.${enemy.level}</small></h3><p>${escapeHtml(enemy.name || "やせいのモンスター")} · ${enemy.type}タイプ · HP ${enemy.currentHp} / ${enemy.hp}</p><div class="battle-hp hp-track"><i style="width:${Math.max(0,enemy.currentHp/enemy.hp*100)}%;background:#e5a181"></i></div></div></div>
-      <div class="battle-hero"><div class="battle-monster">${player?.emoji || "❔"}</div><div><h3>${player?.name || "マジモン"} <small>Lv.${state.level}</small></h3><p>${player?.type || "草"}タイプ · HP ${battle.playerHp} / ${maxPlayerHp()}</p><div class="battle-hp hp-track"><i style="width:${Math.max(0,battle.playerHp/maxPlayerHp()*100)}%"></i></div></div></div>
+      <div class="battle-hero"><div class="battle-monster">${assetIcon(enemy.assetId, enemy.emoji, "battle-asset", enemy.monster)}</div><div><h3>${escapeHtml(enemy.monster)} <small>Lv.${enemy.level}</small></h3><p>${escapeHtml(enemy.name || "やせいのモンスター")} · ${enemy.type}タイプ · HP ${enemy.currentHp} / ${enemy.hp}</p><div class="battle-hp hp-track"><i style="width:${Math.max(0,enemy.currentHp/enemy.hp*100)}%;background:#e5a181"></i></div></div></div>
+      <div class="battle-hero"><div class="battle-monster">${assetIcon(player?.assetId, player?.emoji || "❔", "battle-asset", player?.name)}</div><div><h3>${player?.name || "マジモン"} <small>Lv.${state.level}</small></h3><p>${player?.type || "草"}タイプ · HP ${battle.playerHp} / ${maxPlayerHp()}</p><div class="battle-hp hp-track"><i style="width:${Math.max(0,battle.playerHp/maxPlayerHp()*100)}%"></i></div></div></div>
       <p class="battle-type-matchup">相性：${player?.type || "草"} → ${enemy.type || "草"} · ${matchupLabel}</p>
       <div class="battle-party-list">${partyStatus}</div>
       ${!done ? `<p class="battle-special-status">特技 ${specialCount}/3 · ${specialCount >= 3 ? "このバトルの特技を使い切ったよ" : specialCount >= 2 ? `次は必殺技「${specialMove.name}」` : `3回目に必殺技「${specialMove.name}」：${specialMove.description}`}${battle.ongoingDamage ? ` · 苦み ${battle.ongoingDamage.turnsLeft}/5ターン` : ""}</p>` : ""}
       ${reward}<p class="battle-log" aria-live="polite">${escapeHtml(battle.log)}</p>${actions}`);
+    hydrateAssetIcons(dialogCard);
   }
   function advanceDefeatedOpponent(enemyActsAfterSwitch) {
     if (battle.chapter3Team && battle.chapter3Index < battle.chapter3Team.length - 1) {
@@ -780,6 +806,7 @@
         state.gold = Math.max(0, state.gold - 5);
         battle.result = "lose";
         battle.log = "手持ちが全員たおれた…。町で準備して、また挑戦しよう！（5 Gを落とした）";
+        window.TrainingRpgAudio?.play("warning");
       }
     }
     battle.busy = false; updateHud(); save(); renderBattle();
@@ -795,6 +822,7 @@
       if (state.potions < 1 || battle.playerHp >= maxPlayerHp()) { battle.busy = false; return; }
       state.potions--; battle.playerHp = Math.min(maxPlayerHp(), battle.playerHp + 20);
       battle.log = `きずぐすりを使った！${playerCharacter()?.name || "あなた"}のHPが回復。`;
+      window.TrainingRpgAudio?.play("recover");
     } else {
       if (battle.chapter3Team && !battle.lightOrbActive) {
         battle.log = `${battle.opponent.monster}は闇のバリアに守られている！攻撃が通らない。光のオーブを使おう。`;
@@ -805,6 +833,7 @@
       const defender = battle.opponent;
       const isSpecial = kind === "special";
       const isUltimate = isSpecial && battle.specialUses === 2;
+      window.TrainingRpgAudio?.play(isUltimate ? "confirmAlt" : "confirm");
       if (isSpecial) battle.specialUses++;
       const type = attacker?.type || "草";
       const ultimateName = TYPE_LABELS[type] || TYPE_LABELS.草;
@@ -866,6 +895,7 @@
   }
   function useLightOrb() {
     if (!battle?.chapter3Team || battle.busy || battle.result || !state.lightOrbOwned || battle.lightOrbActive) return;
+    window.TrainingRpgAudio?.play("success");
     battle.busy = true;
     battle.lightOrbActive = true;
     state.lightOrbUsed = true;
@@ -886,10 +916,12 @@
       if (!state.capturedMonsters.includes(speciesId)) state.capturedMonsters.push(speciesId);
       if (state.party.length < 3 && !state.party.includes(speciesId)) state.party.push(speciesId);
       battle.log = state.party.includes(speciesId) ? `${enemy.monster}をゲット！手持ちに加わったよ！` : `${enemy.monster}をゲット！手持ちの編成で選べるよ！`;
+      window.TrainingRpgAudio?.play("success");
       finishBattle("caught");
       return;
     }
     battle.log = `${enemy.monster}はボールから出てきた！HPを減らすとゲットしやすくなるよ。`;
+    window.TrainingRpgAudio?.play("beep");
     updateHud();
     save();
     renderBattle();
@@ -900,13 +932,16 @@
     battle.result = result; battle.busy = false;
     if (battle.chapter3Team) {
       if (result === "win") {
+        window.TrainingRpgAudio?.play("success");
         state.chapter3Cleared = true;
         state.wins++;
         battle.reward = { xp: 0, gold: 0, chapter3Clear: true };
         battle.log = "光のオーブが闇を打ち払い、2体のマジモンを救い出した！";
       } else if (result === "run") {
+        window.TrainingRpgAudio?.play("cancel");
         battle.log = "暗黒の門からいったん退いた。準備を整えて、また挑戦しよう。";
       } else if (result === "lose") {
+        window.TrainingRpgAudio?.play("warning");
         battle.log = "最初の仲間がたおれてしまった…。準備を整えて、また挑戦しよう。";
       }
       state.buff = null;
@@ -914,6 +949,7 @@
       return;
     }
     if (result === "win" || result === "caught") {
+      window.TrainingRpgAudio?.play("success");
       const enemy = battle.opponent;
       const rewardSource = battle.trainerTeam ? battle.trainerTeam[0] : enemy;
       const firstBossClear = result === "win" && enemy.kind === "boss" && !activeCastleProgress().bossDefeated;
@@ -945,6 +981,7 @@
       }
       if (enemy.kind === "wild") markPatchAway(enemy.id);
     } else if (result === "run") {
+      window.TrainingRpgAudio?.play("cancel");
       if (battle.opponent.kind === "wild") markPatchAway(battle.opponent.id);
       battle.log = "草むらから離れたよ。";
     }
@@ -969,7 +1006,9 @@
     const opponent = { ...species, id: zone.id, speciesId: species.speciesId || species.id, kind: "wild" };
     encounterAnimation = true;
     keys.clear();
-    document.getElementById("encounterEmoji").textContent = species.emoji;
+    const encounterEmoji = document.getElementById("encounterEmoji");
+    encounterEmoji.innerHTML = assetIcon(species.assetId, species.emoji, "", species.monster);
+    hydrateAssetIcons(encounterEmoji);
     document.getElementById("encounterName").textContent = species.monster;
     encounterOverlay.hidden = false;
     encounterOverlay.classList.remove("is-active");
@@ -1064,6 +1103,7 @@
     if (!state.gameCleared || state.chapter3Cleared) { showToast("光のオーブはまだ手に入れられないよ。"); return; }
     if (state.lightOrbOwned) { showToast("光のオーブはもう持っているよ。"); return; }
     if (state.gold < LIGHT_ORB_PRICE) { showToast("光のオーブには10,000 G必要だよ。"); return; }
+    window.TrainingRpgAudio?.play("success");
     state.gold -= LIGHT_ORB_PRICE;
     state.lightOrbOwned = true;
     state.lightOrbUsed = false;
@@ -1263,12 +1303,27 @@
   document.getElementById("dexButton").addEventListener("click",openMonsterDex);
   document.getElementById("partyButton").addEventListener("click",openPartyMenu);
   document.getElementById("gameMenuButton").addEventListener("click",openGameMenu);
+  const soundToggle = document.getElementById("soundToggle");
+  function updateSoundToggle() {
+    const enabled = window.TrainingRpgAudio?.isEnabled() !== false;
+    soundToggle.textContent = enabled ? "🔊 サウンド" : "🔇 サウンド";
+    soundToggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+  }
+  soundToggle.addEventListener("click", () => {
+    const enabled = window.TrainingRpgAudio?.isEnabled() !== false;
+    window.TrainingRpgAudio?.setEnabled(!enabled);
+    if (!enabled) window.TrainingRpgAudio?.play("confirm");
+    updateSoundToggle();
+  });
+  updateSoundToggle();
   dialogLayer.addEventListener("click",(event)=>{
     if(event.target===dialogLayer){if(!battle)closeDialog();return;}
     const close=event.target.closest(".dialog-close");
     if(close){closeDialog();return;}
     const saveNow=event.target.closest("[data-save-now]");
     if(saveNow){closeDialog();save(true);return;}
+    const openCredits=event.target.closest("[data-open-credits]");
+    if(openCredits){openCredits();return;}
     const returnTitle=event.target.closest("[data-return-title]");
     if(returnTitle){
       if(save())window.location.reload();
