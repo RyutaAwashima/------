@@ -191,6 +191,8 @@ kbd { display: inline-grid; min-width: 19px; height: 19px; padding: 0 4px; place
 .battle-hp { margin-top: 8px; }
 .battle-hp .hp-track { height: 7px; }
 .battle-log { min-height: 37px; margin: 10px 0; color: #748176; font-size: 11px; line-height: 1.7; }
+.battle-type-matchup, .battle-special-status { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: #f2f6ec; color: #66805f; font-size: 10px; font-weight: 700; line-height: 1.6; }
+.battle-special-status { background: #fff8e8; color: #947642; }
 .battle-actions { grid-template-columns: 1fr 1fr; }
 .battle-actions button { padding: 11px 9px; }
 .primary-button { background: #5a9565; color: white; }
